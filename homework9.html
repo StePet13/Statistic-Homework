@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homework 9 — Correlation, Dual Linear Regression, Geometric Mean & Independence</title>
+
+<!-- MathJax Configuration -->
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=tCJtMhERcRHQJF9LKzOYN0S7cCXk0ilph2BuSDqCoR1Hd94bvTQFYgX1DmLD2FPmSGMhkR7SIGC-SRRWjwo-07gNepACop6vO-NHl8nZ2QerbKM7MjifTrTmmW_LntZhCUrEgyAM7l2HUWRtzOdhXVuJYvAGnYPUJfvo1aXvTiK8FasIectt7_NHR3eRi1m7CrBN2QXGtYv8rIEqbqP5yK99XLy8JdNswBq6kZ23w6KNNuwNQdl2iJ8m-RA79AlOl9t2UjRjDIF-V974DCXEhI7YpokK0hcuh0TlgEFDZleZpUiJ9rJU1NXvcf6xKIzF" charset="UTF-8"></script><script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<!-- Chart.js (with automatic native HTML5 Canvas fallback if offline/blocked) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  :root {
+    --bg-main: #f4f6f9;
+    --sidebar-bg: #162447;
+    --sidebar-text: #e2e8f0;
+    --card-bg: #ffffff;
+    --text-dark: #1e293b;
+    --text-muted: #64748b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --border: #e2e8f0;
+    --theo-color: #dc2626;
+    --emp-color: #059669;
+    --warn-color: #d97706;
+    --code-bg: #0f172a;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-dark);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 360px;
+    background-color: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    box-shadow: 3px 0 12px rgba(0,0,0,0.12);
+    z-index: 10;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .sidebar h1 { margin: 0; font-size: 1.22rem; color: #fff; line-height: 1.3; font-weight: 700; }
+  .sidebar .subtitle { font-size: 0.81rem; color: #94a3b8; margin: 4px 0 0 0; line-height: 1.4; }
+  .divider { height: 1px; background: rgba(255,255,255,0.12); margin: 2px 0; }
+
+  /* MODULE TABS IN SIDEBAR */
+  .nav-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: rgba(0,0,0,0.25); padding: 4px; border-radius: 7px;
+  }
+  .nav-tab {
+    padding: 8px 6px; border: none; border-radius: 5px; font-size: 0.79rem;
+    font-weight: 700; cursor: pointer; background: transparent; color: #94a3b8;
+    transition: all 0.2s; text-align: center;
+  }
+  .nav-tab.active {
+    background: var(--accent); color: #ffffff; box-shadow: 0 2px 6px rgba(37,99,235,0.4);
+  }
+
+  .control-group { margin-bottom: 9px; }
+  .control-group label {
+    display: block; font-size: 0.80rem; font-weight: 600;
+    margin-bottom: 4px; color: #cbd5e1;
+  }
+  .control-group select, .control-group input[type="range"], .control-group input[type="number"], .control-group textarea {
+    width: 100%; padding: 7px 10px; border-radius: 5px;
+    border: 1px solid #334155; background: #1e293b; color: #fff;
+    font-size: 0.85rem; outline: none; font-family: inherit;
+  }
+  .control-group textarea {
+    font-family: 'Fira Code', 'Consolas', monospace;
+    font-size: 0.78rem;
+    resize: vertical;
+  }
+  .control-group input[type="range"] { padding: 4px 0; }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  button.run-btn {
+    width: 100%; padding: 10px; background: var(--accent); color: white;
+    border: none; border-radius: 6px; font-weight: 600; font-size: 0.90rem;
+    cursor: pointer; transition: background 0.2s, transform 0.1s; margin-top: 4px;
+  }
+  button.run-btn:hover:not(:disabled) { background: var(--accent-hover); }
+  button.run-btn:active { transform: scale(0.99); }
+
+  button.sec-btn {
+    width: 100%; padding: 9px; background: #0d9488; color: white;
+    border: none; border-radius: 6px; font-weight: 600; font-size: 0.85rem;
+    cursor: pointer; transition: background 0.2s; margin-top: 5px;
+  }
+  button.sec-btn:hover:not(:disabled) { background: #0f766e; }
+
+  .sidebar-code {
+    background: var(--code-bg); padding: 11px; border-radius: 6px;
+    font-family: 'Fira Code', 'Consolas', monospace; font-size: 0.73rem;
+    color: #e2e8f0; border: 1px solid #334155; line-height: 1.48;
+  }
+  .sidebar-code .comment { color: #64748b; }
+  .sidebar-code .kw { color: #38bdf8; }
+  .sidebar-code .hl { color: #fde047; font-weight: bold; }
+
+  .param-badge {
+    background: rgba(255,255,255,0.07); padding: 11px; border-radius: 6px;
+    font-size: 0.79rem; line-height: 1.52; color: #e2e8f0;
+  }
+
+  .sim-live-box {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 0.79rem;
+    line-height: 1.5;
+    color: #ecfdf5;
+    margin-top: 9px;
+    transition: background-color 0.25s ease;
+  }
+
+  /* MAIN CONTENT */
+  .main-content {
+    flex: 1; padding: 26px 32px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 24px;
+    scroll-behavior: smooth;
+  }
+
+  .card {
+    background: var(--card-bg); border-radius: 8px; padding: 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid var(--border);
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .card.flash-highlight {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22);
+  }
+  .card-header {
+    font-size: 1.14rem; font-weight: 700; margin-bottom: 16px;
+    border-bottom: 2px solid var(--bg-main); padding-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+    color: #0f172a; gap: 12px; flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 0.78rem; font-weight: 600; padding: 4px 10px;
+    border-radius: 999px; background: #e0e7ff; color: #1e40af;
+  }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-amber { background: #fef3c7; color: #92400e; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+
+  /* GRIDS & BOXES */
+  .deriv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .deriv-box {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid var(--accent);
+    padding: 16px 18px; border-radius: 6px; font-size: 0.91rem; line-height: 1.65;
+  }
+  .deriv-box h4 { margin: 0 0 8px 0; color: #1e3a8a; font-size: 0.99rem; }
+  .deriv-box p { margin: 0 0 8px 0; }
+  .deriv-box ul, .deriv-box ol { margin: 0 0 8px 0; padding-left: 20px; }
+  .deriv-box li { margin-bottom: 6px; }
+
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px;
+  }
+  .kpi-box {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px;
+    padding: 12px 14px; text-align: center;
+  }
+  .kpi-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi-val { font-size: 1.15rem; font-weight: 700; font-family: monospace; color: #0f172a; margin-top: 4px; }
+  .kpi-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+
+  .verdict-box {
+    padding: 14px 18px; border-radius: 7px; font-size: 0.91rem; line-height: 1.62;
+    background: #eff6ff; border: 1px solid #bfdbfe; border-left: 5px solid var(--accent);
+    color: #1e3a8a; margin-top: 12px;
+  }
+  .verdict-green {
+    background: #f0fdf4; border-color: #bbf7d0; border-left-color: #059669; color: #14532d;
+  }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+  th, td { padding: 9px 12px; text-align: left; border: 1px solid var(--border); vertical-align: middle; }
+  th { background: #f1f5f9; font-weight: 700; color: #1e293b; }
+  tr:nth-child(even) td { background: #fafbfc; }
+  .mono { font-family: 'Fira Code', 'Consolas', monospace; font-size: 0.83rem; }
+
+  /* CHARTS */
+  .chart-grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; }
+  .chart-box { height: 350px; position: relative; border: 1px solid #f1f5f9; padding: 10px; border-radius: 6px; background: #ffffff; }
+  .chart-box canvas { width: 100% !important; height: 100% !important; display: block; }
+
+  /* ESSAY GRID */
+  .essay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .essay-block {
+    background: #fcfcfd; border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 18px 20px; line-height: 1.68; font-size: 0.92rem;
+  }
+  .essay-block h3 {
+    margin: 0 0 10px 0; font-size: 1.01rem; color: #1e3a8a;
+    border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;
+  }
+  .essay-block p { margin: 0 0 10px 0; color: #334155; }
+  .essay-block ul, .essay-block ol { margin: 0 0 10px 0; padding-left: 20px; color: #334155; }
+  .essay-block li { margin-bottom: 6px; }
+
+  .theorem-banner {
+    background: #0f172a; color: #f8fafc; padding: 16px 20px; border-radius: 8px;
+    text-align: center; margin: 12px 0; font-size: 0.95rem; border: 1px solid #334155;
+  }
+
+  .data-input-inline {
+    width: 85px; padding: 4px 7px; border: 1px solid #cbd5e1; border-radius: 4px;
+    font-family: monospace; font-size: 0.84rem;
+  }
+  .mini-btn {
+    padding: 4px 9px; border: none; border-radius: 4px; font-size: 0.78rem;
+    font-weight: 600; cursor: pointer; background: #e2e8f0; color: #1e293b;
+  }
+  .mini-btn:hover { background: #cbd5e1; }
+  .mini-btn-del { background: #fee2e2; color: #991b1b; }
+  .mini-btn-del:hover { background: #fecaca; }
+
+  @media (max-width: 1180px) {
+    body { flex-direction: column; height: auto; overflow: auto; }
+    .sidebar { width: 100%; }
+    .deriv-grid, .chart-grid-2, .essay-grid, .kpi-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LEFT SIDEBAR -->
+<aside class="sidebar">
+  <div>
+    <h1>Correlation &amp; Regression Lab</h1>
+    <div class="subtitle">Homework 9 — Pearson $r$, Dual OLS Regression Lines, Geometric Mean &amp; Independence Proof</div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tabBtnLab" onclick="switchView('lab')">Part I: Dual Regression Lab</button>
+    <button class="nav-tab" id="tabBtnTheory" onclick="switchView('theory')">Part II: Proofs &amp; Theory</button>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- SIDEBAR CONTROLS: DUAL REGRESSION LAB -->
+  <div id="sidebarLabControls">
+    <div class="control-group">
+      <label>Select Bivariate Dataset $(X, Y)$:</label>
+      <select id="datasetSelect" onchange="onDatasetPresetChange()">
+        <option value="cyber_net" selected>1. Network Load (Mbps) vs. Latency (ms) [n=12]</option>
+        <option value="neg_corr">2. Patch Compliance (%) vs. Incident Rate [n=10]</option>
+        <option value="anscombe1">3. Anscombe's Quartet I (Linear) [n=11]</option>
+        <option value="anscombe2">4. Anscombe's Quartet II (Curved Nonlinear) [n=11]</option>
+        <option value="anscombe3">5. Anscombe's Quartet III (Outlier Distortion) [n=11]</option>
+        <option value="uncorr_quad">6. Uncorrelated Nonlinear Y = X² (r = 0) [n=11]</option>
+        <option value="synthetic">7. Synthetic Bivariate Normal Generator</option>
+        <option value="custom">8. Custom User Dataset (Edit Table / Paste)</option>
+      </select>
+    </div>
+
+    <div id="syntheticControls" style="display:none;">
+      <div class="control-group">
+        <label>Target Correlation $\rho$: <span id="synRhoLabel" style="color:#fde047;">0.75</span></label>
+        <input type="range" id="synRhoSlider" min="-0.98" max="0.98" step="0.02" value="0.75" oninput="generateSyntheticDataset()">
+      </div>
+      <div class="row-2">
+        <div class="control-group">
+          <label>Sample Size $n$:</label>
+          <input type="number" id="synNInput" value="25" min="4" max="200" step="1" onchange="generateSyntheticDataset()">
+        </div>
+        <div class="control-group">
+          <label>Spread Ratio $\sigma_Y / \sigma_X$:</label>
+          <input type="number" id="synScaleInput" value="2.0" min="0.2" max="10" step="0.2" onchange="generateSyntheticDataset()">
+        </div>
+      </div>
+      <button class="run-btn" onclick="generateSyntheticDataset()">🎲 Resample Bivariate Normal</button>
+    </div>
+
+    <div id="customPasteControls" style="display:none;">
+      <div class="control-group">
+        <label>Paste $(x, y)$ Pairs (one per line, comma/space separated):</label>
+        <textarea id="customPasteBox" rows="5" placeholder="1, 2.3&#10;2, 3.9&#10;3, 6.1&#10;4, 7.8"></textarea>
+      </div>
+      <button class="run-btn" onclick="parseCustomTextarea()">📥 Load Pasted Dataset</button>
+    </div>
+
+    <div class="control-group">
+      <label>Residual Visualization Mode:</label>
+      <select id="residualModeSelect" onchange="recomputeAll()">
+        <option value="none" selected>Clean Dual Regression Lines (No Segments)</option>
+        <option value="vertical">Show Vertical Residuals e_i = y_i − ŷ_i (Y on X)</option>
+        <option value="horizontal">Show Horizontal Residuals d_i = x_i − x̂_i (X on Y)</option>
+        <option value="both">Show Both Orthogonal Projections</option>
+      </select>
+    </div>
+
+    <button class="sec-btn" onclick="addRandomPoint()">➕ Add Random Observation $(x_{n+1}, y_{n+1})$</button>
+
+    <div class="param-badge" id="sidebarSummaryBadge" style="margin-top:10px;"></div>
+
+    <div class="sidebar-code" style="margin-top:8px;">
+      <div class="comment">// Dual OLS Slopes</div>
+      <div>b_{Y|X} = S_{XY} / S_{XX} = <span class="hl">r · (s_Y / s_X)</span></div>
+      <div>b_{X|Y} = S_{XY} / S_{YY} = <span class="hl">r · (s_X / s_Y)</span></div>
+      <div class="comment">// Geometric Mean Theorem</div>
+      <div><span class="kw">r</span> = sgn(S_{XY}) · √(b_{Y|X} · b_{X|Y})</div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR CONTROLS: THEORY & INDEPENDENCE CHECKER -->
+  <div id="sidebarTheoryControls" style="display:none;">
+    <div class="control-group">
+      <label>Exercise 1 Monte Carlo Scenario:</label>
+      <select id="indepScenarioSelect" onchange="runIndepVerification(true)">
+        <option value="indep" selected>Case A: Independent X, Y ~ Uniform(−1, 1)</option>
+        <option value="quad_dep">Case B: Dependent Y = X² (Uncorrelated, r ≈ 0!)</option>
+        <option value="lin_dep">Case C: Linearly Dependent Y = 0.8X + ε</option>
+      </select>
+    </div>
+    <button class="run-btn" id="btnRunMc" onclick="runIndepVerification(true)">▶ Run Monte Carlo Simulation (N=5000)</button>
+
+    <div class="sim-live-box" id="indepSidebarResult">
+      Click <strong>Run Monte Carlo Simulation</strong> to sample $N=5{,}000$ pairs and scroll to the Exercise 1 plot.
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="param-badge">
+      <strong>Complete Mathematical Coverage:</strong><br>
+      • <strong>Sec. 1:</strong> Covariance, Pearson $r$, Cauchy–Schwarz Proof ($|r|\le 1$), Geometric Cosine Angle &amp; Invariance.<br>
+      • <strong>Sec. 2:</strong> Correlation vs. Regression, $R^2 = r^2$ ANOVA Proof, Asymmetry &amp; Angle $\phi$ Between Lines.<br>
+      • <strong>Sec. 3:</strong> Full Calculus &amp; Hessian Derivation of OLS $(a, b)$ + Proof of $r = \operatorname{sgn}\sqrt{b_{Y|X}b_{X|Y}}$.<br>
+      • <strong>Sec. 4:</strong> Exercise 1 — Formal Proof that $X \perp\!\!\!\perp Y \implies \operatorname{Cov}(X,Y) = 0$ + Converse Counterexample.
+    </div>
+
+    <div class="sidebar-code" style="margin-top:6px;">
+      <div class="comment">// Exercise 1 Core Chain</div>
+      <div>X ⊥ Y ⇒ f_{X,Y}(x,y) = f_X(x)f_Y(y)</div>
+      <div>⇒ E[XY] = <span class="hl">E[X] · E[Y]</span></div>
+      <div>⇒ Cov(X,Y) = E[XY] − E[X]E[Y] = <span class="hl">0</span></div>
+      <div class="comment">// Converse is FALSE in general!</div>
+      <div>Y = X² (sym. X) ⇒ <span class="kw">r = 0</span>, yet Y = f(X)</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content" id="mainScrollContainer">
+
+  <!-- =====================================================================
+       VIEW 1: INTERACTIVE DUAL REGRESSION & GEOMETRIC MEAN LABORATORY
+  ===================================================================== -->
+  <div id="viewLabSection" style="display:flex; flex-direction:column; gap:24px;">
+
+    <!-- CARD 1: DUAL REGRESSION LINES & GEOMETRIC MEAN VERIFICATION -->
+    <section class="card">
+      <div class="card-header">
+        <span>Part I — Dual OLS Regression Lines &amp; Geometric Mean Verification ($r = \operatorname{sgn}(S_{XY})\sqrt{b_{Y|X}b_{X|Y}}$)</span>
+        <span class="badge" id="labHeaderBadge">Dataset: Network Load vs. Latency</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Pearson Correlation $r$</div>
+          <div class="kpi-val" id="kpiR">-</div>
+          <div class="kpi-sub" id="kpiR2Sub">$R^2 = r^2 = -$</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Slope $b_{Y|X}$ ($Y$ on $X$)</div>
+          <div class="kpi-val" style="color:#2563eb;" id="kpiByx">-</div>
+          <div class="kpi-sub" id="kpiEqYx">$\hat{y} = a_{Y|X} + b_{Y|X}x$</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Slope $b_{X|Y}$ ($X$ on $Y$)</div>
+          <div class="kpi-val" style="color:#dc2626;" id="kpiBxy">-</div>
+          <div class="kpi-sub" id="kpiEqXy">$\hat{x} = a_{X|Y} + b_{X|Y}y$</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Signed Geometric Mean</div>
+          <div class="kpi-val" style="color:#059669;" id="kpiGeomMean">-</div>
+          <div class="kpi-sub" id="kpiGeomDiff">$|r - \text{GM}| = 0$</div>
+        </div>
+      </div>
+
+      <div class="chart-grid-2">
+        <div class="chart-box">
+          <canvas id="chartDualRegression"></canvas>
+        </div>
+        <div class="chart-box">
+          <canvas id="chartSlopeComparison"></canvas>
+        </div>
+      </div>
+
+      <div class="verdict-box verdict-green" id="geomVerificationBox"></div>
+    </section>
+
+    <!-- CARD 2: STEP-BY-STEP NUMERICAL COMPUTATION & INTERACTIVE DATASET EDITOR -->
+    <section class="card">
+      <div class="card-header">
+        <span>Step-by-Step Numerical Breakdown &amp; Live Two-Variable Dataset Editor</span>
+        <span class="badge badge-green">Edit Any $(x_i, y_i)$ Below to Recompute Immediately</span>
+      </div>
+
+      <div class="deriv-grid">
+        <div class="deriv-box">
+          <h4>Exact Sufficient Statistics &amp; Normal Equation Solution</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Quantity</th>
+                  <th>Formula</th>
+                  <th>Computed Value</th>
+                </tr>
+              </thead>
+              <tbody id="statsSummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="deriv-box" style="border-left-color:#059669;">
+          <h4>Both Regression Lines &amp; Geometric Mean Proof on Current Data</h4>
+          <div id="dualEquationsDetail" style="font-size:0.90rem; line-height:1.68;"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+          <strong style="color:#0f172a; font-size:0.95rem;">Active Dataset Observations $(x_i, y_i)$ &amp; Centered Deviations:</strong>
+          <div>
+            <button class="mini-btn" onclick="addCustomRow()">+ Add Row</button>
+            <button class="mini-btn" onclick="resetCurrentDataset()">↺ Reset Preset</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height: 290px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:55px;">$i$</th>
+                <th>$x_i$ (Editable)</th>
+                <th>$y_i$ (Editable)</th>
+                <th>$x_i - \bar{x}$</th>
+                <th>$y_i - \bar{y}$</th>
+                <th>$(x_i - \bar{x})^2$</th>
+                <th>$(y_i - \bar{y})^2$</th>
+                <th>$(x_i - \bar{x})(y_i - \bar{y})$</th>
+                <th>$\hat{y}_i$ ($Y|X$)</th>
+                <th>$\hat{x}_i$ ($X|Y$)</th>
+                <th style="width:65px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="datasetTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- =====================================================================
+       VIEW 2: COMPLETE MATHEMATICAL THEORY, DERIVATIONS & EXERCISE 1 PROOF
+  ===================================================================== -->
+  <div id="viewTheorySection" style="display:none; flex-direction:column; gap:24px;">
+
+    <!-- SECTION 1: THE CONCEPT OF CORRELATION -->
+    <section class="card">
+      <div class="card-header">
+        <span>1. The Concept of Correlation: Definition, Cauchy–Schwarz Bounds &amp; Geometric Meaning</span>
+        <span class="badge">Linear Dependence Measure</span>
+      </div>
+
+      <div class="deriv-grid">
+        <div class="deriv-box">
+          <h4>From Covariance to Scale-Free Pearson Correlation</h4>
+          <p>
+            Let $X$ and $Y$ be random variables with finite, non-zero variances $\sigma_X^2 = \operatorname{Var}(X) > 0$ and $\sigma_Y^2 = \operatorname{Var}(Y) > 0$, and means $\mu_X = \mathbb{E}[X]$, $\mu_Y = \mathbb{E}[Y]$.
+          </p>
+          <p>
+            <strong>1. Covariance:</strong> Measures joint linear co-movement in physical units of $X \cdot Y$:
+            $$\operatorname{Cov}(X, Y) = \mathbb{E}\big[(X - \mu_X)(Y - \mu_Y)\big] = \mathbb{E}[XY] - \mu_X\mu_Y.$$
+            Because $\operatorname{Cov}(\alpha X, \gamma Y) = \alpha\gamma \operatorname{Cov}(X,Y)$, covariance depends arbitrarily on measurement units (e.g., milliseconds vs. seconds).
+          </p>
+          <p>
+            <strong>2. Pearson Linear Correlation Coefficient ($\rho$ and sample $r$):</strong> Standardizing $X$ and $Y$ to unit variance ($Z_X = \frac{X-\mu_X}{\sigma_X}$, $Z_Y = \frac{Y-\mu_Y}{\sigma_Y}$) yields the dimensionless correlation:
+            $$\rho_{X,Y} = \operatorname{Cov}(Z_X, Z_Y) = \frac{\operatorname{Cov}(X, Y)}{\sigma_X \sigma_Y}, \qquad r = \frac{S_{XY}}{\sqrt{S_{XX} S_{YY}}} = \frac{\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^n (x_i - \bar{x})^2}\sqrt{\sum_{i=1}^n (y_i - \bar{y})^2}}.$$
+          </p>
+        </div>
+
+        <div class="deriv-box" style="border-left-color:#059669;">
+          <h4>Proof of $-1 \le \rho_{X,Y} \le 1$, Exact Linearity &amp; Cosine Geometry</h4>
+          <p>
+            <strong>Proof via Cauchy–Schwarz Inequality:</strong> For any two square-integrable random variables $U, V \in L^2(\Omega, \mathcal{F}, P)$, $\big(\mathbb{E}[UV]\big)^2 \le \mathbb{E}[U^2]\,\mathbb{E}[V^2]$. Setting $U = X - \mu_X$ and $V = Y - \mu_Y$:
+            $$\big(\operatorname{Cov}(X, Y)\big)^2 = \Big(\mathbb{E}\big[(X-\mu_X)(Y-\mu_Y)\big]\Big)^2 \le \mathbb{E}\big[(X-\mu_X)^2\big]\,\mathbb{E}\big[(Y-\mu_Y)^2\big] = \sigma_X^2 \sigma_Y^2.$$
+            Dividing by $\sigma_X^2 \sigma_Y^2 > 0$ gives $\rho_{X,Y}^2 \le 1 \iff -1 \le \rho_{X,Y} \le 1$.
+          </p>
+          <p>
+            <strong>Equality Condition ($|\rho_{X,Y}| = 1$):</strong> Equality holds in Cauchy–Schwarz iff $Y - \mu_Y = b(X - \mu_X)$ almost surely for some constant $b \ne 0$, i.e., $Y = a + bX$ with $\operatorname{sgn}(\rho_{X,Y}) = \operatorname{sgn}(b)$.
+          </p>
+          <p>
+            <strong>Geometric &amp; Invariance Properties:</strong>
+            (i) In $\mathbb{R}^n$, letting $\tilde{\mathbf{x}} = \mathbf{x} - \bar{x}\mathbf{1}$ and $\tilde{\mathbf{y}} = \mathbf{y} - \bar{y}\mathbf{1}$, $r = \frac{\langle \tilde{\mathbf{x}}, \tilde{\mathbf{y}} \rangle}{\|\tilde{\mathbf{x}}\|_2 \|\tilde{\mathbf{y}}\|_2} = \cos\theta$, where $\theta \in [0, \pi]$ is the Euclidean angle between centered data vectors.
+            (ii) Under positive affine rescaling $X' = \alpha X + \beta$, $Y' = \gamma Y + \delta$ ($\alpha\gamma > 0$), $r(X', Y') = r(X, Y)$.
+            (iii) <em>Crucial Limitation:</em> $r$ measures <strong>strictly linear</strong> association—strong curved relationships (see Anscombe II or $Y = X^2$) can yield $r = 0$.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: RELATIONSHIP BETWEEN CORRELATION & REGRESSION + DERIVATION OF a AND b -->
+    <section class="card">
+      <div class="card-header">
+        <span>2. Exact Solution of the OLS Regression Problem ($a$ and $b$) &amp; Relationship with Correlation</span>
+        <span class="badge badge-green">Complete Calculus &amp; Linear Algebra Derivation</span>
+      </div>
+
+      <div class="essay-grid">
+        <div class="essay-block">
+          <h3>A. Step-by-Step OLS Derivation of Intercept $a$ and Slope $b$</h3>
+          <p>
+            Given paired observations $\{(x_i, y_i)\}_{i=1}^n$, Ordinary Least Squares (OLS) seeks the affine predictor $\hat{y}_i = a + b x_i$ that minimizes the Residual Sum of Squares (RSS / SSE):
+            $$J(a, b) = \sum_{i=1}^n e_i^2 = \sum_{i=1}^n (y_i - a - b x_i)^2.$$
+          </p>
+          <p>
+            <strong>Step 1 — First-Order Necessary Conditions ($\nabla J(a, b) = \mathbf{0}$):</strong>
+            $$\frac{\partial J}{\partial a} = -2\sum_{i=1}^n (y_i - a - b x_i) = 0 \implies \sum_{i=1}^n y_i = n a + b \sum_{i=1}^n x_i \quad \text{(Normal Eq. 1)}$$
+            $$\frac{\partial J}{\partial b} = -2\sum_{i=1}^n x_i (y_i - a - b x_i) = 0 \implies \sum_{i=1}^n x_i y_i = a \sum_{i=1}^n x_i + b \sum_{i=1}^n x_i^2 \quad \text{(Normal Eq. 2)}$$
+          </p>
+          <p>
+            <strong>Step 2 — Solving the System for $\hat{a}$ and $\hat{b}$:</strong> Dividing Normal Eq. 1 by $n$ yields:
+            $$\hat{a} = \bar{y} - \hat{b}\bar{x}$$
+            (proving that the OLS regression line always passes through the sample centroid $(\bar{x}, \bar{y})$). Substituting $\hat{a} = \bar{y} - \hat{b}\bar{x}$ into Normal Eq. 2:
+            $$\sum_{i=1}^n x_i y_i = (\bar{y} - \hat{b}\bar{x}) n\bar{x} + \hat{b}\sum_{i=1}^n x_i^2 \implies \sum_{i=1}^n x_i y_i - n\bar{x}\bar{y} = \hat{b}\left(\sum_{i=1}^n x_i^2 - n\bar{x}^2\right).$$
+            Using the centered sum-of-squares identities $S_{XY} = \sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y}) = \sum x_i y_i - n\bar{x}\bar{y}$ and $S_{XX} = \sum_{i=1}^n (x_i - \bar{x})^2 = \sum x_i^2 - n\bar{x}^2 > 0$:
+            $$\hat{b} = \frac{S_{XY}}{S_{XX}} = \frac{\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^n (x_i - \bar{x})^2}, \qquad \hat{a} = \bar{y} - \hat{b}\bar{x}.$$
+          </p>
+          <p>
+            <strong>Step 3 — Second-Order Sufficient Condition (Global Minimum):</strong> The Hessian matrix of $J(a, b)$ is constant:
+            $$H_J(a,b) = \begin{pmatrix} \frac{\partial^2 J}{\partial a^2} & \frac{\partial^2 J}{\partial a \partial b} \\ \frac{\partial^2 J}{\partial b \partial a} & \frac{\partial^2 J}{\partial b^2} \end{pmatrix} = 2 \begin{pmatrix} n & \sum x_i \\ \sum x_i & \sum x_i^2 \end{pmatrix}.$$
+            Its leading principal minors are $\Delta_1 = 2n > 0$ and $\Delta_2 = 4\left(n\sum x_i^2 - (\sum x_i)^2\right) = 4n S_{XX} > 0$, so $H_J \succ 0$ is strictly positive definite and $(\hat{a}, \hat{b})$ is the <strong>unique global minimizer</strong>.
+          </p>
+        </div>
+
+        <div class="essay-block">
+          <h3>B. Deep Relationship Between Correlation &amp; Linear Regression</h3>
+          <ul>
+            <li><strong>1. Standardized Regression Identity:</strong> Converting $X$ and $Y$ to dimensionless $z$-scores $z_{x,i} = (x_i - \bar{x})/s_x$ and $z_{y,i} = (y_i - \bar{y})/s_y$ yields $\bar{z}_x = \bar{z}_y = 0$ and $s_{z_x} = s_{z_y} = 1$. Thus the OLS regression line in standardized coordinates has intercept $0$ and slope <em>literally equal to $r$</em>:
+              $$\hat{z}_y = r \, z_x \iff \frac{\hat{y} - \bar{y}}{s_y} = r \left(\frac{x - \bar{x}}{s_x}\right) \iff b_{Y|X} = r \frac{s_y}{s_x}.$$
+            </li>
+            <li><strong>2. Variance Decomposition &amp; $R^2 = r^2$:</strong> Because OLS residuals $e_i = y_i - \hat{y}_i$ satisfy $\sum e_i = 0$ and $\sum x_i e_i = 0$, the cross-term $\sum (\hat{y}_i - \bar{y})(y_i - \hat{y}_i) = 0$ vanishes, giving $\text{SST} = \text{SSR} + \text{SSE}$ where $\text{SSR} = \sum (\hat{y}_i - \bar{y})^2 = \hat{b}^2 S_{XX} = \frac{S_{XY}^2}{S_{XX}}$. Hence:
+              $$R^2 = \frac{\text{SSR}}{\text{SST}} = \frac{S_{XY}^2 / S_{XX}}{S_{YY}} = \frac{S_{XY}^2}{S_{XX} S_{YY}} = r^2.$$
+            </li>
+            <li><strong>3. Symmetry vs. Asymmetry (Dual Regression Lines):</strong> Correlation is symmetric ($r(X,Y) = r(Y,X)$), whereas regression is directional:
+              <ul>
+                <li><strong>$Y$ on $X$:</strong> minimizes vertical squared errors $\sum (y_i - a_{Y|X} - b_{Y|X} x_i)^2 \implies b_{Y|X} = \frac{S_{XY}}{S_{XX}} = r\frac{s_y}{s_x}$.</li>
+                <li><strong>$X$ on $Y$:</strong> minimizes horizontal squared errors $\sum (x_i - a_{X|Y} - b_{X|Y} y_i)^2 \implies b_{X|Y} = \frac{S_{XY}}{S_{YY}} = r\frac{s_x}{s_y}$.</li>
+              </ul>
+              Both lines intersect at $(\bar{x}, \bar{y})$, and the acute angle $\phi$ between them satisfies $\tan\phi = \frac{1 - r^2}{|r|} \frac{s_x s_y}{s_x^2 + s_y^2}$: they coincide ($\phi = 0$) iff $|r| = 1$ and become perpendicular ($\phi = 90^\circ$) iff $r = 0$.
+            </li>
+            <li><strong>4. Geometric Mean Theorem:</strong> Multiplying both slopes eliminates $S_{XX}$ and $S_{YY}$ symmetrically:
+              $$b_{Y|X} \cdot b_{X|Y} = \frac{S_{XY}}{S_{XX}} \cdot \frac{S_{XY}}{S_{YY}} = \frac{S_{XY}^2}{S_{XX} S_{YY}} = r^2 \implies r = \operatorname{sgn}(S_{XY})\sqrt{b_{Y|X} \cdot b_{X|Y}}.$$
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: EXERCISE 1 — PROOF THAT INDEPENDENCE IMPLIES UNCORRELATION -->
+    <section class="card" id="exercise1Card">
+      <div class="card-header">
+        <span>3. Exercise 1 — Formal Proof That Independence Implies Uncorrelation</span>
+        <span class="badge badge-amber">Complete Proof (Discrete, Continuous &amp; General Measure-Theoretic)</span>
+      </div>
+
+      <div class="theorem-banner">
+        <strong>Theorem:</strong> Let $X$ and $Y$ be two real-valued random variables defined on a probability space $(\Omega, \mathcal{F}, P)$ with finite second moments ($\mathbb{E}[X^2] < \infty$, $\mathbb{E}[Y^2] < \infty$). If $X$ and $Y$ are statistically independent ($X \perp\!\!\!\perp Y$), then they are uncorrelated:
+        $$\operatorname{Cov}(X, Y) = 0 \qquad \text{and} \qquad \rho_{X,Y} = 0 \;\; (\text{whenever } \sigma_X > 0, \sigma_Y > 0).$$
+      </div>
+
+      <div class="deriv-grid">
+        <div class="deriv-box">
+          <h4>Step-by-Step Formal Proof</h4>
+          <p>
+            <strong>Step 1 (Existence of Moments):</strong> Since $\mathbb{E}[X^2] < \infty$ and $\mathbb{E}[Y^2] < \infty$, Lyapunov's inequality guarantees $\mathbb{E}|X| \le (\mathbb{E}[X^2])^{1/2} < \infty$ and $\mathbb{E}|Y| \le (\mathbb{E}[Y^2])^{1/2} < \infty$, and Cauchy–Schwarz guarantees $\mathbb{E}|XY| \le (\mathbb{E}[X^2]\mathbb{E}[Y^2])^{1/2} < \infty$. Thus $\mu_X = \mathbb{E}[X]$, $\mu_Y = \mathbb{E}[Y]$, and $\operatorname{Cov}(X,Y)$ exist and are finite.
+          </p>
+          <p>
+            <strong>Step 2 (Factorization of $\mathbb{E}[XY]$ under Independence):</strong> By definition, $X \perp\!\!\!\perp Y$ means the joint distribution factors into the product of marginals:
+          </p>
+          <ul>
+            <li><em>Case 1 — Discrete Random Variables ($p_{X,Y}(x,y) = p_X(x)p_Y(y)$):</em>
+              $$\mathbb{E}[XY] = \sum_{x \in \mathcal{X}} \sum_{y \in \mathcal{Y}} x y \, p_{X,Y}(x,y) = \sum_{x \in \mathcal{X}} \sum_{y \in \mathcal{Y}} x y \, p_X(x) p_Y(y) = \left(\sum_{x \in \mathcal{X}} x \, p_X(x)\right)\left(\sum_{y \in \mathcal{Y}} y \, p_Y(y)\right) = \mathbb{E}[X]\mathbb{E}[Y].$$
+            </li>
+            <li><em>Case 2 — Absolutely Continuous Random Variables ($f_{X,Y}(x,y) = f_X(x)f_Y(y)$ a.e.):</em>
+              $$\mathbb{E}[XY] = \int_{-\infty}^{\infty}\!\int_{-\infty}^{\infty} x y \, f_{X,Y}(x,y)\,dx\,dy = \int_{-\infty}^{\infty}\!\int_{-\infty}^{\infty} x y \, f_X(x)f_Y(y)\,dx\,dy = \left(\int_{-\infty}^{\infty} x f_X(x)\,dx\right)\left(\int_{-\infty}^{\infty} y f_Y(y)\,dy\right) = \mathbb{E}[X]\mathbb{E}[Y],$$
+              where separating the double integral into the product of single integrals is justified by Fubini's theorem since $\int_{\mathbb{R}^2} |xy| f_X(x)f_Y(y)\,dx\,dy = \mathbb{E}|X|\,\mathbb{E}|Y| < \infty$.
+            </li>
+            <li><em>Case 3 — General Measure-Theoretic Case ($\mathbb{P}_{X,Y} = \mathbb{P}_X \otimes \mathbb{P}_Y$):</em>
+              $$\mathbb{E}[XY] = \int_{\mathbb{R}^2} x y \, d\mathbb{P}_{X,Y}(x,y) = \int_{\mathbb{R}^2} x y \, d(\mathbb{P}_X \otimes \mathbb{P}_Y)(x,y) = \left(\int_{\mathbb{R}} x \, d\mathbb{P}_X(x)\right)\left(\int_{\mathbb{R}} y \, d\mathbb{P}_Y(y)\right) = \mathbb{E}[X]\mathbb{E}[Y].$$
+            </li>
+          </ul>
+          <p>
+            <strong>Step 3 (Expansion of Covariance):</strong> Expanding the definition of covariance by linearity of expectation:
+            $$\begin{aligned}
+            \operatorname{Cov}(X, Y) &= \mathbb{E}\big[(X - \mu_X)(Y - \mu_Y)\big] \\
+            &= \mathbb{E}\big[XY - \mu_Y X - \mu_X Y + \mu_X\mu_Y\big] \\
+            &= \mathbb{E}[XY] - \mu_Y \mathbb{E}[X] - \mu_X \mathbb{E}[Y] + \mu_X\mu_Y \\
+            &= \mathbb{E}[XY] - \mu_X\mu_Y - \mu_X\mu_Y + \mu_X\mu_Y = \mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y].
+            \end{aligned}$$
+            Substituting $\mathbb{E}[XY] = \mathbb{E}[X]\mathbb{E}[Y]$ from Step 2 yields:
+            $$\operatorname{Cov}(X, Y) = \mathbb{E}[X]\mathbb{E}[Y] - \mathbb{E}[X]\mathbb{E}[Y] = 0 \implies \rho_{X,Y} = \frac{\operatorname{Cov}(X,Y)}{\sigma_X\sigma_Y} = 0. \qquad \blacksquare$$
+          </p>
+        </div>
+
+        <div class="deriv-box" style="border-left-color:#dc2626;">
+          <h4>Why the Converse Is False ($r = 0 \not\Rightarrow X \perp\!\!\!\perp Y$) + Monte Carlo Check</h4>
+          <p>
+            <strong>Analytical Counterexample:</strong> Let $X \sim \text{Uniform}(-1, 1)$ (so $f_X(x) = \frac{1}{2}$ on $(-1, 1)$) and define $Y = X^2$.
+          </p>
+          <ul>
+            <li><strong>Uncorrelated ($\rho_{X,Y} = 0$):</strong> By odd-function symmetry around $0$, $\mathbb{E}[X] = \int_{-1}^1 \frac{x}{2}\,dx = 0$ and $\mathbb{E}[XY] = \mathbb{E}[X^3] = \int_{-1}^1 \frac{x^3}{2}\,dx = 0$. Therefore:
+              $$\operatorname{Cov}(X, Y) = \mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y] = 0 - 0 \cdot \frac{1}{3} = 0 \implies \rho_{X,Y} = 0.$$
+            </li>
+            <li><strong>Strongly Dependent ($X \not\perp\!\!\!\perp Y$):</strong> Knowing $X$ determines $Y$ with zero uncertainty! Formally, $P(Y \le 0.25 \mid |X| \le 0.5) = 1 \ne P(Y \le 0.25) = P(|X| \le 0.5) = 0.5$, violating $P(A \cap B) = P(A)P(B)$.</li>
+            <li><strong>Notable Exception (Jointly Gaussian RVs):</strong> If $(X, Y) \sim \mathcal{N}_2(\mu_X, \mu_Y, \sigma_X^2, \sigma_Y^2, \rho)$, setting $\rho = 0$ causes the cross-term $-2\rho\frac{(x-\mu_X)(y-\mu_Y)}{\sigma_X\sigma_Y}$ in the bivariate normal density exponent to vanish, factoring $f_{X,Y}(x,y) = f_X(x)f_Y(y)$ identically.</li>
+          </ul>
+
+          <div class="chart-box" style="height: 245px; margin-top: 10px;">
+            <canvas id="chartIndepVerification"></canvas>
+          </div>
+          <div id="indepVerdictBox" style="margin-top:8px; font-size:0.85rem; color:#1e3a8a; font-weight:600; background:#eff6ff; padding:8px 10px; border-radius:5px;"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+</main>
+
+<script>
+/* =========================================================================
+   0. PRESET DATASETS & STATE
+========================================================================= */
+const PRESETS = {
+  cyber_net: {
+    name: 'Network Load (Mbps) vs. Latency (ms)',
+    xLabel: 'Traffic Load X (Mbps)',
+    yLabel: 'Packet Latency Y (ms)',
+    points: [
+      { x: 10, y: 14.2 }, { x: 20, y: 18.5 }, { x: 30, y: 21.0 }, { x: 40, y: 26.8 },
+      { x: 50, y: 29.4 }, { x: 60, y: 35.1 }, { x: 70, y: 38.0 }, { x: 80, y: 44.5 },
+      { x: 90, y: 47.2 }, { x: 100, y: 53.8 }, { x: 110, y: 56.4 }, { x: 120, y: 63.1 }
+    ]
+  },
+  neg_corr: {
+    name: 'Patch Compliance (%) vs. Weekly Incidents',
+    xLabel: 'Patch Compliance X (%)',
+    yLabel: 'Security Incidents Y',
+    points: [
+      { x: 45, y: 19 }, { x: 52, y: 17 }, { x: 58, y: 15 }, { x: 63, y: 14 },
+      { x: 70, y: 11 }, { x: 75, y: 10 }, { x: 81, y: 8 }, { x: 86, y: 7 },
+      { x: 92, y: 4 }, { x: 97, y: 3 }
+    ]
+  },
+  anscombe1: {
+    name: "Anscombe's Quartet I (Classical Linear)",
+    xLabel: 'X₁',
+    yLabel: 'Y₁',
+    points: [
+      { x: 10, y: 8.04 }, { x: 8, y: 6.95 }, { x: 13, y: 7.58 }, { x: 9, y: 8.81 },
+      { x: 11, y: 8.33 }, { x: 14, y: 9.96 }, { x: 6, y: 7.24 }, { x: 4, y: 4.26 },
+      { x: 12, y: 10.84 }, { x: 7, y: 4.82 }, { x: 5, y: 5.68 }
+    ]
+  },
+  anscombe2: {
+    name: "Anscombe's Quartet II (Smooth Nonlinear Curve)",
+    xLabel: 'X₂',
+    yLabel: 'Y₂',
+    points: [
+      { x: 10, y: 9.14 }, { x: 8, y: 8.14 }, { x: 13, y: 8.74 }, { x: 9, y: 8.77 },
+      { x: 11, y: 9.26 }, { x: 14, y: 8.10 }, { x: 6, y: 6.13 }, { x: 4, y: 3.10 },
+      { x: 12, y: 9.13 }, { x: 7, y: 7.26 }, { x: 5, y: 4.74 }
+    ]
+  },
+  anscombe3: {
+    name: "Anscombe's Quartet III (Single Outlier Leverage)",
+    xLabel: 'X₃',
+    yLabel: 'Y₃',
+    points: [
+      { x: 10, y: 7.46 }, { x: 8, y: 6.77 }, { x: 13, y: 12.74 }, { x: 9, y: 7.11 },
+      { x: 11, y: 7.81 }, { x: 14, y: 8.84 }, { x: 6, y: 6.08 }, { x: 4, y: 5.39 },
+      { x: 12, y: 8.15 }, { x: 7, y: 6.42 }, { x: 5, y: 5.73 }
+    ]
+  },
+  uncorr_quad: {
+    name: 'Symmetric Quadratic Y = X² (Uncorrelated r = 0, Dependent)',
+    xLabel: 'X ∈ [−5, 5]',
+    yLabel: 'Y = X²',
+    points: [
+      { x: -5, y: 25 }, { x: -4, y: 16 }, { x: -3, y: 9 }, { x: -2, y: 4 },
+      { x: -1, y: 1 }, { x: 0, y: 0 }, { x: 1, y: 1 }, { x: 2, y: 4 },
+      { x: 3, y: 9 }, { x: 4, y: 16 }, { x: 5, y: 25 }
+    ]
+  }
+};
+
+let activePoints = JSON.parse(JSON.stringify(PRESETS.cyber_net.points));
+let activeDatasetTitle = PRESETS.cyber_net.name;
+let activeXLabel = PRESETS.cyber_net.xLabel;
+let activeYLabel = PRESETS.cyber_net.yLabel;
+let labCharts = {};
+let indepChart = null;
+let mcRunCounter = 0;
+
+function switchView(view) {
+  const isLab = (view === 'lab');
+  document.getElementById('tabBtnLab').classList.toggle('active', isLab);
+  document.getElementById('tabBtnTheory').classList.toggle('active', !isLab);
+  document.getElementById('sidebarLabControls').style.display = isLab ? 'block' : 'none';
+  document.getElementById('sidebarTheoryControls').style.display = !isLab ? 'block' : 'none';
+  document.getElementById('viewLabSection').style.display = isLab ? 'flex' : 'none';
+  document.getElementById('viewTheorySection').style.display = !isLab ? 'flex' : 'none';
+
+  if (isLab) recomputeAll();
+  else runIndepVerification(false);
+  if (window.MathJax) MathJax.typesetPromise();
+}
+
+function randNormal() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+/* =========================================================================
+   NATIVE HTML5 CANVAS FALLBACK RENDERERS (WORKS EVEN IF CDN IS BLOCKED)
+========================================================================= */
+function setupCanvasDPR(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(260, Math.floor(rect.width - 20));
+  const h = Math.max(190, Math.floor(rect.height - 20));
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function drawFallbackScatter(canvas, cfg) {
+  const { ctx, w, h } = setupCanvasDPR(canvas);
+  ctx.clearRect(0, 0, w, h);
+  const pad = { l: 52, r: 18, t: 32, b: 38 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+
+  const toX = x => pad.l + ((x - cfg.xMin) / Math.max(1e-9, cfg.xMax - cfg.xMin)) * pw;
+  const toY = y => pad.t + ph - ((y - cfg.yMin) / Math.max(1e-9, cfg.yMax - cfg.yMin)) * ph;
+
+  // Grid & Axes
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  for (let g = 0; g <= 4; g++) {
+    const gx = pad.l + (pw * g) / 4;
+    const gy = pad.t + (ph * g) / 4;
+    ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, pad.t + ph); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+  }
+  ctx.strokeStyle = '#94a3b8';
+  ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+  // Title & Axis Labels
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 12px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(cfg.title, w / 2, 18);
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '11px Segoe UI, sans-serif';
+  ctx.fillText(cfg.xLabel, pad.l + pw / 2, h - 8);
+  for (let g = 0; g <= 4; g++) {
+    const xv = cfg.xMin + ((cfg.xMax - cfg.xMin) * g) / 4;
+    const yv = cfg.yMin + ((cfg.yMax - cfg.yMin) * g) / 4;
+    ctx.textAlign = 'center';
+    ctx.fillText(xv.toFixed(1), pad.l + (pw * g) / 4, pad.t + ph + 14);
+    ctx.textAlign = 'right';
+    ctx.fillText(yv.toFixed(1), pad.l - 6, pad.t + ph - (ph * g) / 4 + 4);
+  }
+
+  // Residual Segments
+  if (cfg.segments) {
+    cfg.segments.forEach(seg => {
+      ctx.save();
+      ctx.strokeStyle = seg.color;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let i = 0; i < seg.pts.length; i += 3) {
+        const p1 = seg.pts[i], p2 = seg.pts[i + 1];
+        if (!p1 || !p2) continue;
+        ctx.moveTo(toX(p1.x), toY(p1.y));
+        ctx.lineTo(toX(p2.x), toY(p2.y));
+      }
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  // Lines
+  if (cfg.lines) {
+    cfg.lines.forEach(ln => {
+      ctx.save();
+      ctx.strokeStyle = ln.color;
+      ctx.lineWidth = 2.4;
+      if (ln.dash) ctx.setLineDash(ln.dash);
+      ctx.beginPath();
+      ctx.moveTo(toX(ln.pts[0].x), toY(ln.pts[0].y));
+      ctx.lineTo(toX(ln.pts[1].x), toY(ln.pts[1].y));
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  // Scatter Points
+  ctx.fillStyle = cfg.pointColor || 'rgba(15, 23, 42, 0.8)';
+  cfg.points.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(toX(p.x), toY(p.y), cfg.pointRadius || 4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Centroid
+  if (cfg.centroid) {
+    const cx = toX(cfg.centroid.x), cy = toY(cfg.centroid.y);
+    ctx.fillStyle = '#059669';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 7); ctx.lineTo(cx + 7, cy); ctx.lineTo(cx, cy + 7); ctx.lineTo(cx - 7, cy);
+    ctx.closePath(); ctx.fill();
+  }
+}
+
+function drawFallbackBars(canvas, labels, values, colors, title) {
+  const { ctx, w, h } = setupCanvasDPR(canvas);
+  ctx.clearRect(0, 0, w, h);
+  const pad = { l: 50, r: 16, t: 34, b: 48 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+
+  const maxAbs = Math.max(1, ...values.map(v => Math.abs(v))) * 1.15;
+  const yMin = Math.min(0, -maxAbs), yMax = Math.max(0, maxAbs);
+  const toY = v => pad.t + ph - ((v - yMin) / (yMax - yMin)) * ph;
+  const yZero = toY(0);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 12px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(title, w / 2, 18);
+
+  ctx.strokeStyle = '#94a3b8';
+  ctx.beginPath(); ctx.moveTo(pad.l, yZero); ctx.lineTo(pad.l + pw, yZero); ctx.stroke();
+
+  const slot = pw / values.length;
+  const bw = Math.min(54, slot * 0.56);
+  values.forEach((v, i) => {
+    const x = pad.l + slot * i + (slot - bw) / 2;
+    const yv = toY(v);
+    ctx.fillStyle = colors[i];
+    ctx.fillRect(x, Math.min(yZero, yv), bw, Math.max(2, Math.abs(yv - yZero)));
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText(v.toFixed(4), x + bw / 2, v >= 0 ? yv - 5 : yv + 13);
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '10px Segoe UI, sans-serif';
+    ctx.fillText(labels[i].split('\n')[0], x + bw / 2, pad.t + ph + 16);
+  });
+}
+
+/* =========================================================================
+   1. DATASET MANAGEMENT
+========================================================================= */
+function onDatasetPresetChange() {
+  const key = document.getElementById('datasetSelect').value;
+  document.getElementById('syntheticControls').style.display = (key === 'synthetic') ? 'block' : 'none';
+  document.getElementById('customPasteControls').style.display = (key === 'custom') ? 'block' : 'none';
+
+  if (key === 'synthetic') {
+    generateSyntheticDataset();
+    return;
+  }
+  if (key === 'custom') {
+    activeDatasetTitle = 'Custom Two-Variable Dataset';
+    activeXLabel = 'Variable X';
+    activeYLabel = 'Variable Y';
+    document.getElementById('customPasteBox').value = activePoints.map(p => `${p.x}, ${p.y}`).join('\n');
+    recomputeAll();
+    return;
+  }
+
+  const p = PRESETS[key];
+  activePoints = JSON.parse(JSON.stringify(p.points));
+  activeDatasetTitle = p.name;
+  activeXLabel = p.xLabel;
+  activeYLabel = p.yLabel;
+  recomputeAll();
+}
+
+function resetCurrentDataset() {
+  onDatasetPresetChange();
+}
+
+function generateSyntheticDataset() {
+  const rho = parseFloat(document.getElementById('synRhoSlider').value);
+  const n = Math.max(4, Math.min(200, parseInt(document.getElementById('synNInput').value) || 25));
+  const scaleRatio = Math.max(0.2, parseFloat(document.getElementById('synScaleInput').value) || 2.0);
+  document.getElementById('synRhoLabel').textContent = rho.toFixed(2);
+
+  const pts = [];
+  const sOneMinusRho2 = Math.sqrt(Math.max(0, 1.0 - rho * rho));
+  for (let i = 0; i < n; i++) {
+    const z1 = randNormal();
+    const z2 = randNormal();
+    const x = +(10.0 + 3.0 * z1).toFixed(3);
+    const y = +(25.0 + 3.0 * scaleRatio * (rho * z1 + sOneMinusRho2 * z2)).toFixed(3);
+    pts.push({ x, y });
+  }
+  activePoints = pts;
+  activeDatasetTitle = `Synthetic Bivariate Normal (n=${n}, target ρ=${rho.toFixed(2)})`;
+  activeXLabel = 'X ~ N(10, 3²)';
+  activeYLabel = `Y (σ_Y/σ_X = ${scaleRatio.toFixed(1)})`;
+  recomputeAll();
+}
+
+function parseCustomTextarea() {
+  const raw = document.getElementById('customPasteBox').value.trim();
+  if (!raw) return;
+  const lines = raw.split(/\r?\n/);
+  const parsed = [];
+  for (const line of lines) {
+    const parts = line.trim().split(/[\s,;|\t]+/).filter(Boolean);
+    if (parts.length >= 2) {
+      const xv = parseFloat(parts[0]);
+      const yv = parseFloat(parts[1]);
+      if (Number.isFinite(xv) && Number.isFinite(yv)) {
+        parsed.push({ x: xv, y: yv });
+      }
+    }
+  }
+  if (parsed.length >= 2) {
+    activePoints = parsed;
+    activeDatasetTitle = `Custom User Dataset (n = ${parsed.length})`;
+    activeXLabel = 'X';
+    activeYLabel = 'Y';
+    recomputeAll();
+  } else {
+    alert('Please provide at least 2 valid numeric (x, y) pairs.');
+  }
+}
+
+function updatePointVal(idx, axis, valStr) {
+  const val = parseFloat(valStr);
+  if (!Number.isFinite(val)) return;
+  activePoints[idx][axis] = val;
+  recomputeAll();
+}
+
+function addCustomRow() {
+  const last = activePoints[activePoints.length - 1] || { x: 1, y: 1 };
+  activePoints.push({ x: +(last.x + 1).toFixed(2), y: +(last.y + 1).toFixed(2) });
+  recomputeAll();
+}
+
+function addRandomPoint() {
+  const n = activePoints.length;
+  if (n < 2) return addCustomRow();
+  const stats = computeBivariateStats(activePoints);
+  const newX = +(stats.meanX + (Math.random() - 0.5) * 2.5 * Math.max(stats.sX, 1)).toFixed(2);
+  const noise = (Math.random() - 0.5) * 0.6 * Math.max(stats.sY, 1);
+  const newY = +(stats.aYX + stats.bYX * newX + noise).toFixed(2);
+  activePoints.push({ x: newX, y: newY });
+  recomputeAll();
+}
+
+function deleteRow(idx) {
+  if (activePoints.length <= 2) {
+    alert('At least 2 points are required to define regression lines.');
+    return;
+  }
+  activePoints.splice(idx, 1);
+  recomputeAll();
+}
+
+/* =========================================================================
+   2. CORE STATISTICAL ENGINE: CORRELATION, DUAL OLS & GEOMETRIC MEAN
+========================================================================= */
+function computeBivariateStats(points) {
+  const n = points.length;
+  const meanX = points.reduce((s, p) => s + p.x, 0) / n;
+  const meanY = points.reduce((s, p) => s + p.y, 0) / n;
+
+  let Sxx = 0, Syy = 0, Sxy = 0;
+  for (const p of points) {
+    const dx = p.x - meanX;
+    const dy = p.y - meanY;
+    Sxx += dx * dx;
+    Syy += dy * dy;
+    Sxy += dx * dy;
+  }
+
+  const varX = Sxx / (n - 1);
+  const varY = Syy / (n - 1);
+  const covXY = Sxy / (n - 1);
+  const sX = Math.sqrt(varX);
+  const sY = Math.sqrt(varY);
+
+  const denomR = Math.sqrt(Sxx * Syy);
+  const r = denomR > 0 ? (Sxy / denomR) : 0;
+
+  const bYX = Sxx > 0 ? (Sxy / Sxx) : 0;
+  const aYX = meanY - bYX * meanX;
+
+  const bXY = Syy > 0 ? (Sxy / Syy) : 0;
+  const aXY = meanX - bXY * meanY;
+
+  const prodSlopes = bYX * bXY;
+  const signSxy = Math.abs(Sxy) < 1e-14 ? 0 : (Sxy > 0 ? 1 : -1);
+  const geomMeanSigned = signSxy * Math.sqrt(Math.max(0, prodSlopes));
+  const geomError = Math.abs(r - geomMeanSigned);
+
+  let SSE_Y = 0, SSR_Y = 0;
+  for (const p of points) {
+    const yHat = aYX + bYX * p.x;
+    SSE_Y += (p.y - yHat) ** 2;
+    SSR_Y += (yHat - meanY) ** 2;
+  }
+  const R2 = Syy > 0 ? (SSR_Y / Syy) : 0;
+
+  let angleDeg = 0;
+  if (Math.abs(r) < 1e-12) {
+    angleDeg = 90.0;
+  } else if (Math.abs(Math.abs(r) - 1.0) < 1e-12) {
+    angleDeg = 0.0;
+  } else {
+    const tanPhi = ((1 - r * r) / Math.abs(r)) * ((sX * sY) / (sX * sX + sY * sY));
+    angleDeg = Math.atan(tanPhi) * (180 / Math.PI);
+  }
+
+  return {
+    n, meanX, meanY, Sxx, Syy, Sxy, varX, varY, covXY, sX, sY,
+    r, R2, aYX, bYX, aXY, bXY, prodSlopes, signSxy, geomMeanSigned, geomError,
+    SSE_Y, SSR_Y, angleDeg
+  };
+}
+
+function fmtSign(val, decimals = 4) {
+  const absStr = Math.abs(val).toFixed(decimals);
+  return val >= 0 ? `+ ${absStr}` : `− ${absStr}`;
+}
+
+function recomputeAll() {
+  const st = computeBivariateStats(activePoints);
+  const resMode = document.getElementById('residualModeSelect').value;
+
+  document.getElementById('labHeaderBadge').textContent = `${activeDatasetTitle} (n = ${st.n})`;
+
+  document.getElementById('kpiR').textContent = st.r.toFixed(6);
+  document.getElementById('kpiR2Sub').textContent = `R² = r² = ${st.R2.toFixed(4)} (${(st.R2 * 100).toFixed(1)}% var. explained)`;
+
+  document.getElementById('kpiByx').textContent = st.bYX.toFixed(6);
+  document.getElementById('kpiEqYx').textContent = `ŷ = ${st.aYX.toFixed(3)} ${fmtSign(st.bYX, 3)}x`;
+
+  document.getElementById('kpiBxy').textContent = st.bXY.toFixed(6);
+  document.getElementById('kpiEqXy').textContent = `x̂ = ${st.aXY.toFixed(3)} ${fmtSign(st.bXY, 3)}y`;
+
+  document.getElementById('kpiGeomMean').textContent = st.geomMeanSigned.toFixed(6);
+  document.getElementById('kpiGeomDiff').textContent = `|r − GM| = ${st.geomError.toExponential(2)} ✓`;
+
+  document.getElementById('sidebarSummaryBadge').innerHTML =
+    `<strong>Active Dataset Summary:</strong><br>` +
+    `• Sample Size: $n = ${st.n}$<br>` +
+    `• Centroid: $(\\bar{x}, \\bar{y}) = (${st.meanX.toFixed(2)}, ${st.meanY.toFixed(2)})$<br>` +
+    `• Angle between lines: $\\phi = ${st.angleDeg.toFixed(2)}^\\circ$<br>` +
+    `• Exact Verification: $r = ${st.geomMeanSigned.toFixed(5)}$`;
+
+  document.getElementById('statsSummaryBody').innerHTML = `
+    <tr><td>Sample Means $(\\bar{x}, \\bar{y})$</td><td class="mono">$\\frac{1}{n}\\sum x_i,\\; \\frac{1}{n}\\sum y_i$</td><td class="mono">(${st.meanX.toFixed(4)}, ${st.meanY.toFixed(4)})</td></tr>
+    <tr><td>Sample SDs $(s_X, s_Y)$</td><td class="mono">$\\sqrt{S_{XX}/(n-1)},\\; \\sqrt{S_{YY}/(n-1)}$</td><td class="mono">(${st.sX.toFixed(4)}, ${st.sY.toFixed(4)})</td></tr>
+    <tr><td>Sum of Squares $S_{XX}$</td><td class="mono">$\\sum (x_i - \\bar{x})^2$</td><td class="mono">${st.Sxx.toFixed(4)}</td></tr>
+    <tr><td>Sum of Squares $S_{YY}$</td><td class="mono">$\\sum (y_i - \\bar{y})^2$</td><td class="mono">${st.Syy.toFixed(4)}</td></tr>
+    <tr><td>Cross-Product $S_{XY}$</td><td class="mono">$\\sum (x_i - \\bar{x})(y_i - \\bar{y})$</td><td class="mono">${st.Sxy.toFixed(4)}</td></tr>
+    <tr><td>Sample Covariance $s_{XY}$</td><td class="mono">$S_{XY} / (n - 1)$</td><td class="mono">${st.covXY.toFixed(4)}</td></tr>
+    <tr><td>Pearson Correlation $r$</td><td class="mono">$S_{XY} / \\sqrt{S_{XX} S_{YY}}$</td><td class="mono"><strong>${st.r.toFixed(6)}</strong></td></tr>
+  `;
+
+  document.getElementById('dualEquationsDetail').innerHTML = `
+    <p><strong>1. Regression of $Y$ on $X$ (Minimizes Vertical SSE $= ${st.SSE_Y.toFixed(3)}$):</strong><br>
+    $$b_{Y|X} = \\frac{S_{XY}}{S_{XX}} = \\frac{${st.Sxy.toFixed(4)}}{${st.Sxx.toFixed(4)}} = ${st.bYX.toFixed(6)}, \\qquad a_{Y|X} = ${st.meanY.toFixed(4)} - (${st.bYX.toFixed(4)})(${st.meanX.toFixed(4)}) = ${st.aYX.toFixed(6)}$$
+    $$\\Longrightarrow \\quad \\hat{y} = ${st.aYX.toFixed(4)} ${fmtSign(st.bYX, 4)}\\,x$$</p>
+
+    <p><strong>2. Regression of $X$ on $Y$ (Minimizes Horizontal Residuals):</strong><br>
+    $$b_{X|Y} = \\frac{S_{XY}}{S_{YY}} = \\frac{${st.Sxy.toFixed(4)}}{${st.Syy.toFixed(4)}} = ${st.bXY.toFixed(6)}, \\qquad a_{X|Y} = ${st.meanX.toFixed(4)} - (${st.bXY.toFixed(4)})(${st.meanY.toFixed(4)}) = ${st.aXY.toFixed(6)}$$
+    $$\\Longrightarrow \\quad \\hat{x} = ${st.aXY.toFixed(4)} ${fmtSign(st.bXY, 4)}\\,y$$</p>
+
+    <p><strong>3. Geometric Mean Identity Verification:</strong><br>
+    $$b_{Y|X} \\cdot b_{X|Y} = (${st.bYX.toFixed(6)}) \\cdot (${st.bXY.toFixed(6)}) = ${st.prodSlopes.toFixed(8)} = r^2$$
+    $$\\operatorname{sgn}(S_{XY})\\sqrt{b_{Y|X} \\cdot b_{X|Y}} = (${st.signSxy})\\sqrt{${st.prodSlopes.toFixed(8)}} = \\mathbf{${st.geomMeanSigned.toFixed(6)}} = r \\quad \\checkmark$$</p>
+  `;
+
+  document.getElementById('geomVerificationBox').innerHTML =
+    `<strong>Exact Algebraic &amp; Numerical Verification:</strong> Both regression lines intersect precisely at the sample centroid $(\\bar{x}, \\bar{y}) = (${st.meanX.toFixed(3)}, ${st.meanY.toFixed(3)})$ with an acute angle $\\phi = ${st.angleDeg.toFixed(2)}^\\circ$. ` +
+    `Multiplying the two regression coefficients gives $b_{Y|X} \\cdot b_{X|Y} = ${st.prodSlopes.toFixed(6)} = r^2$, so the signed geometric mean $\\operatorname{sgn}(S_{XY})\\sqrt{b_{Y|X}\\,b_{X|Y}} = ${st.geomMeanSigned.toFixed(6)}$ matches Pearson's $r = ${st.r.toFixed(6)}$ to full IEEE-754 floating-point precision ($|r - \\text{GM}| = ${st.geomError.toExponential(2)}$).`;
+
+  const tbody = document.getElementById('datasetTableBody');
+  tbody.innerHTML = activePoints.map((p, idx) => {
+    const dx = p.x - st.meanX;
+    const dy = p.y - st.meanY;
+    const yHat = st.aYX + st.bYX * p.x;
+    const xHat = st.aXY + st.bXY * p.y;
+    return `
+      <tr>
+        <td class="mono">${idx + 1}</td>
+        <td><input type="number" step="any" class="data-input-inline" value="${p.x}" onchange="updatePointVal(${idx}, 'x', this.value)"></td>
+        <td><input type="number" step="any" class="data-input-inline" value="${p.y}" onchange="updatePointVal(${idx}, 'y', this.value)"></td>
+        <td class="mono">${dx.toFixed(3)}</td>
+        <td class="mono">${dy.toFixed(3)}</td>
+        <td class="mono">${(dx * dx).toFixed(3)}</td>
+        <td class="mono">${(dy * dy).toFixed(3)}</td>
+        <td class="mono">${(dx * dy).toFixed(3)}</td>
+        <td class="mono" style="color:#2563eb;">${yHat.toFixed(3)}</td>
+        <td class="mono" style="color:#dc2626;">${xHat.toFixed(3)}</td>
+        <td><button class="mini-btn mini-btn-del" onclick="deleteRow(${idx})">✕</button></td>
+      </tr>
+    `;
+  }).join('');
+
+  renderLabCharts(st, resMode);
+  if (window.MathJax) MathJax.typesetPromise();
+}
+
+function renderLabCharts(st, resMode) {
+  const xs = activePoints.map(p => p.x);
+  const ys = activePoints.map(p => p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const padX = Math.max((maxX - minX) * 0.14, 0.5);
+  const padY = Math.max((maxY - minY) * 0.14, 0.5);
+  const xLo = minX - padX, xHi = maxX + padX;
+  const yLo = minY - padY, yHi = maxY + padY;
+
+  const lineYX = [
+    { x: xLo, y: st.aYX + st.bYX * xLo },
+    { x: xHi, y: st.aYX + st.bYX * xHi }
+  ];
+  const lineXY = [
+    { x: st.aXY + st.bXY * yLo, y: yLo },
+    { x: st.aXY + st.bXY * yHi, y: yHi }
+  ];
+
+  const vertSegs = [];
+  if (resMode === 'vertical' || resMode === 'both') {
+    activePoints.forEach(p => {
+      vertSegs.push({ x: p.x, y: p.y }, { x: p.x, y: st.aYX + st.bYX * p.x }, { x: NaN, y: NaN });
+    });
+  }
+  const horizSegs = [];
+  if (resMode === 'horizontal' || resMode === 'both') {
+    activePoints.forEach(p => {
+      horizSegs.push({ x: p.x, y: p.y }, { x: st.aXY + st.bXY * p.y, y: p.y }, { x: NaN, y: NaN });
+    });
+  }
+
+  const dualCanvas = document.getElementById('chartDualRegression');
+  const slopesCanvas = document.getElementById('chartSlopeComparison');
+  const barLabels = [
+    'Slope b_{Y|X}\n(Y on X)',
+    'Pearson r\n(S_{XY}/√(S_{XX}S_{YY}))',
+    'Geometric Mean\nsgn·√(b_{Y|X}·b_{X|Y})',
+    'Slope b_{X|Y}\n(X on Y)'
+  ];
+  const barValues = [st.bYX, st.r, st.geomMeanSigned, st.bXY];
+  const barColors = ['#2563eb', '#059669', '#0d9488', '#dc2626'];
+
+  if (typeof window.Chart === 'undefined') {
+    const segs = [];
+    if (vertSegs.length) segs.push({ pts: vertSegs, color: 'rgba(37, 99, 235, 0.45)' });
+    if (horizSegs.length) segs.push({ pts: horizSegs, color: 'rgba(220, 38, 38, 0.45)' });
+    drawFallbackScatter(dualCanvas, {
+      title: `Both OLS Regression Lines Intersecting at Centroid (Angle φ = ${st.angleDeg.toFixed(1)}°)`,
+      xLabel: activeXLabel, yLabel: activeYLabel,
+      xMin: xLo, xMax: xHi, yMin: yLo, yMax: yHi,
+      points: activePoints, centroid: { x: st.meanX, y: st.meanY },
+      lines: [
+        { pts: lineYX, color: '#2563eb' },
+        { pts: lineXY, color: '#dc2626', dash: [7, 4] }
+      ],
+      segments: segs,
+      pointRadius: 5
+    });
+    drawFallbackBars(slopesCanvas, barLabels, barValues, barColors, 'Geometric Mean Identity: r = sgn(S_{XY}) · √(b_{Y|X} · b_{X|Y})');
+    return;
+  }
+
+  if (labCharts.dual) labCharts.dual.destroy();
+  if (labCharts.slopes) labCharts.slopes.destroy();
+
+  const datasets = [
+    {
+      type: 'scatter',
+      label: 'Observations (x_i, y_i)',
+      data: activePoints,
+      backgroundColor: 'rgba(15, 23, 42, 0.82)',
+      borderColor: '#ffffff',
+      borderWidth: 1.2,
+      pointRadius: 5.5,
+      order: 2
+    },
+    {
+      type: 'scatter',
+      label: `Centroid (x̄=${st.meanX.toFixed(2)}, ȳ=${st.meanY.toFixed(2)})`,
+      data: [{ x: st.meanX, y: st.meanY }],
+      backgroundColor: '#059669',
+      borderColor: '#ffffff',
+      borderWidth: 2,
+      pointRadius: 8,
+      pointStyle: 'rectRot',
+      order: 1
+    },
+    {
+      type: 'line',
+      label: `Y on X: ŷ = ${st.aYX.toFixed(2)} ${fmtSign(st.bYX, 3)}x`,
+      data: lineYX,
+      borderColor: '#2563eb',
+      borderWidth: 2.6,
+      pointRadius: 0,
+      fill: false,
+      order: 3
+    },
+    {
+      type: 'line',
+      label: `X on Y: x̂ = ${st.aXY.toFixed(2)} ${fmtSign(st.bXY, 3)}y`,
+      data: lineXY,
+      borderColor: '#dc2626',
+      borderWidth: 2.6,
+      borderDash: [7, 4],
+      pointRadius: 0,
+      fill: false,
+      order: 4
+    }
+  ];
+
+  if (vertSegs.length) {
+    datasets.push({
+      type: 'line',
+      label: 'Vertical Residuals (y_i − ŷ_i)',
+      data: vertSegs,
+      borderColor: 'rgba(37, 99, 235, 0.45)',
+      borderWidth: 1.4,
+      pointRadius: 0,
+      spanGaps: false
+    });
+  }
+  if (horizSegs.length) {
+    datasets.push({
+      type: 'line',
+      label: 'Horizontal Residuals (x_i − x̂_i)',
+      data: horizSegs,
+      borderColor: 'rgba(220, 38, 38, 0.45)',
+      borderWidth: 1.4,
+      pointRadius: 0,
+      spanGaps: false
+    });
+  }
+
+  labCharts.dual = new Chart(dualCanvas.getContext('2d'), {
+    data: { datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      plugins: {
+        title: { display: true, text: `Both OLS Regression Lines Intersecting at Centroid (x̄, ȳ) [Angle φ = ${st.angleDeg.toFixed(1)}°]` }
+      },
+      scales: {
+        x: { type: 'linear', min: xLo, max: xHi, title: { display: true, text: activeXLabel } },
+        y: { type: 'linear', min: yLo, max: yHi, title: { display: true, text: activeYLabel } }
+      }
+    }
+  });
+
+  labCharts.slopes = new Chart(slopesCanvas.getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: barLabels,
+      datasets: [{
+        label: 'Coefficient Value',
+        data: barValues,
+        backgroundColor: barColors,
+        borderRadius: 5
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      plugins: {
+        legend: { display: false },
+        title: { display: true, text: 'Geometric Mean Identity: r = sgn(S_{XY}) · √(b_{Y|X} · b_{X|Y})' }
+      },
+      scales: {
+        y: { title: { display: true, text: 'Coefficient Value' } }
+      }
+    }
+  });
+}
+
+/* =========================================================================
+   3. EXERCISE 1 INTERACTIVE VERIFICATION (INDEPENDENCE VS UNCORRELATION)
+========================================================================= */
+function runIndepVerification(shouldScroll = false) {
+  const scenario = document.getElementById('indepScenarioSelect').value;
+  const N = 5000;
+  const pts = [];
+  let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, sumY2 = 0;
+
+  for (let i = 0; i < N; i++) {
+    const x = -1.0 + 2.0 * Math.random(); // Uniform(-1, 1)
+    let y;
+    if (scenario === 'indep') {
+      y = -1.0 + 2.0 * Math.random();
+    } else if (scenario === 'quad_dep') {
+      y = x * x;
+    } else {
+      y = 0.8 * x + 0.35 * randNormal();
+    }
+    sumX += x; sumY += y; sumXY += x * y; sumX2 += x * x; sumY2 += y * y;
+    if (i < 280) pts.push({ x, y });
+  }
+
+  mcRunCounter += 1;
+  const mX = sumX / N, mY = sumY / N;
+  const eXY = sumXY / N;
+  const prodMeans = mX * mY;
+  const cov = eXY - prodMeans;
+  const sdX = Math.sqrt(Math.max(1e-12, (sumX2 / N) - mX * mX));
+  const sdY = Math.sqrt(Math.max(1e-12, (sumY2 / N) - mY * mY));
+  const r = cov / (sdX * sdY);
+
+  const canvas = document.getElementById('chartIndepVerification');
+  const titleText = `Monte Carlo Check #${mcRunCounter} (N=5,000): Cov = ${cov.toFixed(4)}, r = ${r.toFixed(4)}`;
+  const ptColor = scenario === 'quad_dep' ? 'rgba(220, 38, 38, 0.68)' : 'rgba(37, 99, 235, 0.68)';
+
+  if (typeof window.Chart === 'undefined') {
+    const ys = pts.map(p => p.y);
+    drawFallbackScatter(canvas, {
+      title: titleText,
+      xLabel: 'X ~ Uniform(−1, 1)',
+      yLabel: 'Y',
+      xMin: -1.1, xMax: 1.1,
+      yMin: Math.min(...ys) - 0.15,
+      yMax: Math.max(...ys) + 0.15,
+      points: pts,
+      pointColor: ptColor,
+      pointRadius: 3
+    });
+  } else {
+    if (indepChart) indepChart.destroy();
+    indepChart = new Chart(canvas.getContext('2d'), {
+      type: 'scatter',
+      data: {
+        datasets: [{
+          label: scenario === 'indep'
+            ? 'Independent (X, Y) ~ U(−1,1)²'
+            : (scenario === 'quad_dep' ? 'Dependent Y = X² (Uncorrelated!)' : 'Linearly Dependent Y = 0.8X + ε'),
+          data: pts,
+          backgroundColor: ptColor,
+          pointRadius: 3.2
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: false,
+        plugins: { title: { display: true, text: titleText } },
+        scales: {
+          x: { min: -1.1, max: 1.1, title: { display: true, text: 'X' } },
+          y: { title: { display: true, text: 'Y' } }
+        }
+      }
+    });
+  }
+
+  // Update BOTH sidebar live readout AND Section 3 card verdict
+  const sidebarBox = document.getElementById('indepSidebarResult');
+  const vBox = document.getElementById('indepVerdictBox');
+
+  if (scenario === 'indep') {
+    sidebarBox.innerHTML =
+      `<strong>✓ Simulation Run #${mcRunCounter} (N = 5,000):</strong><br>` +
+      `• $\\mathbb{E}[XY] = ${eXY.toFixed(4)}$, $\\mathbb{E}[X]\\mathbb{E}[Y] = ${prodMeans.toFixed(4)}$<br>` +
+      `• $\\operatorname{Cov}(X,Y) = ${cov.toFixed(4)}$, $\\mathbf{r = ${r.toFixed(4)}}$ (Theory $= 0$)`;
+    vBox.textContent = `Run #${mcRunCounter} — Independent X ⊥ Y: E[XY] = ${eXY.toFixed(4)} ≈ E[X]·E[Y] = ${prodMeans.toFixed(4)} ⇒ Cov(X,Y) = ${cov.toFixed(4)}, r = ${r.toFixed(4)} (Theoretical = 0).`;
+  } else if (scenario === 'quad_dep') {
+    sidebarBox.innerHTML =
+      `<strong>✓ Simulation Run #${mcRunCounter} (N = 5,000):</strong><br>` +
+      `• Functional dependence $Y = X^2$, yet:<br>` +
+      `• $\\operatorname{Cov}(X,Y) = ${cov.toFixed(4)}$, $\\mathbf{r = ${r.toFixed(4)} \\approx 0}$!`;
+    vBox.textContent = `Run #${mcRunCounter} — Dependent Y = X²: Exact functional dependence Y = f(X), yet Cov(X,Y) = ${cov.toFixed(4)}, r = ${r.toFixed(4)} ≈ 0! Proves Uncorrelation ⇏ Independence.`;
+  } else {
+    sidebarBox.innerHTML =
+      `<strong>✓ Simulation Run #${mcRunCounter} (N = 5,000):</strong><br>` +
+      `• Linear dependence $Y = 0.8X + \\varepsilon$:<br>` +
+      `• $\\operatorname{Cov}(X,Y) = ${cov.toFixed(4)}$, $\\mathbf{r = ${r.toFixed(4)} \\ne 0}$`;
+    vBox.textContent = `Run #${mcRunCounter} — Linearly Dependent Y = 0.8X + ε: Strong positive covariance Cov(X,Y) = ${cov.toFixed(4)}, r = ${r.toFixed(4)} ≠ 0 (hence not independent).`;
+  }
+
+  sidebarBox.style.backgroundColor = 'rgba(16, 185, 129, 0.32)';
+  setTimeout(() => { sidebarBox.style.backgroundColor = 'rgba(16, 185, 129, 0.14)'; }, 350);
+
+  if (shouldScroll) {
+    const card = document.getElementById('exercise1Card');
+    if (card) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.add('flash-highlight');
+      setTimeout(() => card.classList.remove('flash-highlight'), 1100);
+    }
+  }
+
+  if (window.MathJax) MathJax.typesetPromise();
+}
+
+window.onload = () => {
+  recomputeAll();
+  runIndepVerification(false);
+};
+</script>
+</body>
+</html>
