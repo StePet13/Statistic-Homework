@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Applied Statistics &amp; Probability — Homework Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        tags: 'ams'
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    :root {
+      --bg-app: #0b1120;
+      --bg-sidebar: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-inner: #131c31;
+      --border: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --purple: #818cf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --sidebar-w: 320px;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ==================== LEFT SIDEBAR ==================== */
+    .sidebar {
+      width: var(--sidebar-w);
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .brand {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+
+    .brand-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .brand h1 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .sidebar-section-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-tab {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 11px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-tab:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .nav-tab.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .nav-tab .pill {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: inherit;
+    }
+
+    .control-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+
+    .control-panel.active {
+      display: flex;
+    }
+
+    .control-item {
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .control-item label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .control-item label span {
+      color: var(--accent);
+      font-family: 'Fira Code', 'Consolas', monospace;
+      font-size: 0.84rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .preset-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .btn-preset {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card-inner);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 0.79rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-preset:hover {
+      border-color: var(--purple);
+      color: var(--purple);
+    }
+
+    /* ==================== MAIN CONTENT ==================== */
+    .main-content {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 28px 32px;
+      max-width: calc(100vw - var(--sidebar-w));
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    .page-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .page-header h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .page-header p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .header-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(129, 140, 248, 0.14);
+      color: var(--purple);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+    }
+
+    .badge.green {
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--emerald);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    /* KPI GRID */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .kpi-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.38rem;
+      font-weight: 700;
+      color: #fff;
+      font-family: 'Fira Code', 'Consolas', monospace;
+      margin: 5px 0 3px;
+    }
+
+    .kpi-meta {
+      font-size: 0.79rem;
+      color: var(--emerald);
+    }
+
+    /* CHARTS GRID */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 22px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .card-header h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .chart-box {
+      height: 290px;
+      position: relative;
+    }
+
+    /* CSS BAR VISUALIZATION */
+    .css-bar-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .css-bar-row {
+      display: grid;
+      grid-template-columns: 160px 1fr 85px;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.83rem;
+    }
+
+    .css-bar-label {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .css-bar-track {
+      height: 12px;
+      background: var(--bg-card-inner);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: flex;
+    }
+
+    .css-bar-fill {
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+
+    .css-bar-val {
+      font-family: 'Fira Code', monospace;
+      text-align: right;
+      color: #fff;
+      font-size: 0.81rem;
+    }
+
+    /* THEORY & PROOFS BLOCKS */
+    .proof-block {
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 9px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .proof-block.purple { border-left-color: var(--purple); }
+    .proof-block.emerald { border-left-color: var(--emerald); }
+    .proof-block.amber { border-left-color: var(--amber); }
+
+    .proof-block h4 {
+      font-size: 1.02rem;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .proof-block p, .proof-block li {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .proof-block ul, .proof-block ol {
+      padding-left: 22px;
+      margin-bottom: 8px;
+    }
+
+    .math-callout {
+      background: rgba(56, 189, 248, 0.07);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 10px 0;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-card-inner);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    td { color: #e2e8f0; }
+
+    @media (max-width: 960px) {
+      body { flex-direction: column; }
+      .sidebar {
+        position: static;
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .main-content {
+        margin-left: 0;
+        max-width: 100%;
+        padding: 18px;
+      }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-tag">Applied Statistics &amp; Probability</span>
+      <h1>Homework Laboratory &amp; Proofs</h1>
+      <p>Poisson Stochastic Processes &amp; Parabolic OLS Regression</p>
+    </div>
+
+    <div>
+      <div class="sidebar-section-title">Navigation</div>
+      <div class="nav-list">
+        <button class="nav-tab active" onclick="switchTab('tab-ex1', 'ctrl-ex1', this)">
+          <span>01 · Poisson Process</span>
+          <span class="pill">Ex. 1</span>
+        </button>
+        <button class="nav-tab" onclick="switchTab('tab-ex2', 'ctrl-ex2', this)">
+          <span>02 · Parabolic Regression</span>
+          <span class="pill">Ex. 2</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SIDEBAR CONTROLS: EXERCISE 1 -->
+    <div id="ctrl-ex1" class="control-panel active">
+      <div class="sidebar-section-title">Simulation Parameters (Ex. 1)</div>
+      <div class="control-item">
+        <label>Arrival Rate $\lambda$ <span id="lbl-lam">2.5</span></label>
+        <input type="range" id="inp-lam" min="0.5" max="8.0" step="0.5" value="2.5" oninput="runEx1()" />
+      </div>
+      <div class="control-item">
+        <label>Trajectories $M$ <span id="lbl-M">3000</span></label>
+        <input type="range" id="inp-M" min="500" max="10000" step="500" value="3000" oninput="runEx1()" />
+      </div>
+      <div class="control-item">
+        <label>Arrival Index $k$ ($T_k$) <span id="lbl-k">4</span></label>
+        <input type="range" id="inp-k" min="1" max="12" step="1" value="4" oninput="runEx1()" />
+      </div>
+      <div class="control-item">
+        <label>Histogram Bins <span id="lbl-bins">30</span></label>
+        <input type="range" id="inp-bins" min="15" max="50" step="5" value="30" oninput="runEx1()" />
+      </div>
+      <button class="btn-primary" onclick="runEx1()">Resimulate Process</button>
+    </div>
+
+    <!-- SIDEBAR CONTROLS: EXERCISE 2 -->
+    <div id="ctrl-ex2" class="control-panel">
+      <div class="sidebar-section-title">Model Parameters (Ex. 2)</div>
+      <div class="control-item">
+        <label>Intercept $\beta_0$ <span id="lbl-b0">-3.0</span></label>
+        <input type="range" id="inp-b0" min="-10" max="10" step="0.5" value="-3.0" oninput="runEx2()" />
+      </div>
+      <div class="control-item">
+        <label>Linear Slope $\beta_1$ <span id="lbl-b1">0.00</span></label>
+        <input type="range" id="inp-b1" min="-5" max="5" step="0.25" value="0.0" oninput="runEx2()" />
+      </div>
+      <div class="control-item">
+        <label>Curvature $\beta_2$ <span id="lbl-b2">1.2</span></label>
+        <input type="range" id="inp-b2" min="-2.5" max="2.5" step="0.1" value="1.2" oninput="runEx2()" />
+      </div>
+      <div class="control-item">
+        <label>Noise Std Dev $\sigma$ <span id="lbl-sigma">2.0</span></label>
+        <input type="range" id="inp-sigma" min="0.0" max="10.0" step="0.5" value="2.0" oninput="runEx2()" />
+      </div>
+      <div class="control-item">
+        <label>Sample Size $n$ <span id="lbl-n">60</span></label>
+        <input type="range" id="inp-n" min="15" max="200" step="5" value="60" oninput="runEx2()" />
+      </div>
+      <button class="btn-primary" onclick="runEx2()">Resample Noise</button>
+
+      <div class="sidebar-section-title" style="margin-top:6px;">Analytical Scenarios</div>
+      <div class="preset-group">
+        <button class="btn-preset" onclick="applyPreset('symmetric')">1. Symmetric Parabola ($r_{xy}^2 \approx 0, R^2_{\text{quad}} \approx 1$)</button>
+        <button class="btn-preset" onclick="applyPreset('tilted')">2. Tilted Parabola ($\beta_1 \neq 0, \beta_2 \neq 0$)</button>
+        <button class="btn-preset" onclick="applyPreset('linear_noisy')">3. Pure Line + Noise ($\beta_2 = 0$, Overfitting)</button>
+        <button class="btn-preset" onclick="applyPreset('exact_line')">4. Exact Straight Line ($R^2_{\text{quad}} = r_{xy}^2 = 1$)</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="main-content">
+
+    <!-- ==================== EXERCISE 1 VIEW ==================== -->
+    <section id="tab-ex1" class="tab-view active">
+      <div class="page-header">
+        <div>
+          <h2>Exercise 1 — Homogeneous Poisson Process $\{N(t), t \ge 0\}$</h2>
+          <p>Monte Carlo simulation of arrival times $T_k$ and interarrival times $W_i$, empirical vs. theoretical distributions, and formal proofs.</p>
+        </div>
+        <div class="header-badges">
+          <span class="badge">$W_i \stackrel{\text{i.i.d.}}{\sim} \text{Exp}(\lambda)$</span>
+          <span class="badge green">$T_k \sim \text{Erlang}(k, \lambda)$</span>
+        </div>
+      </div>
+
+      <!-- KPI GRID EX 1 -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-title">Empirical Mean $\bar{W}$</div>
+          <div class="kpi-value" id="kpi-w-mean">—</div>
+          <div class="kpi-meta" id="kpi-w-mean-th">Theory $1/\lambda$: —</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Empirical Var $S_W^2$</div>
+          <div class="kpi-value" id="kpi-w-var">—</div>
+          <div class="kpi-meta" id="kpi-w-var-th">Theory $1/\lambda^2$: —</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">KS Stat ($W$ vs $\text{Exp}$)</div>
+          <div class="kpi-value" id="kpi-w-ks">—</div>
+          <div class="kpi-meta">$\sup_t |\hat{F}_W(t) - F_W(t)|$</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Empirical Mean $\bar{T}_k$</div>
+          <div class="kpi-value" id="kpi-t-mean">—</div>
+          <div class="kpi-meta" id="kpi-t-mean-th">Theory $k/\lambda$: —</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Empirical Var $S_{T_k}^2$</div>
+          <div class="kpi-value" id="kpi-t-var">—</div>
+          <div class="kpi-meta" id="kpi-t-var-th">Theory $k/\lambda^2$: —</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">KS Stat ($T_k$ vs $\text{Erlang}$)</div>
+          <div class="kpi-value" id="kpi-t-ks">—</div>
+          <div class="kpi-meta">$\sup_t |\hat{F}_{T_k}(t) - F_{T_k}(t)|$</div>
+        </div>
+      </div>
+
+      <!-- CHARTS GRID EX 1 -->
+      <div class="charts-grid">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <h3>Interarrival Times $W_i$: Empirical Density vs. $\text{Exp}(\lambda)$ PDF</h3>
+          </div>
+          <div class="chart-box"><canvas id="chartW_pdf"></canvas></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <h3>Interarrival Times $W_i$: Empirical CDF vs. $1 - e^{-\lambda t}$</h3>
+          </div>
+          <div class="chart-box"><canvas id="chartW_cdf"></canvas></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <h3>$k$-th Arrival Time $T_k$: Empirical Density vs. $\text{Erlang}(k,\lambda)$ PDF</h3>
+          </div>
+          <div class="chart-box"><canvas id="chartT_pdf"></canvas></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <h3>Sample Counting Paths $N(t)$ &amp; Arrival Epochs $T_1, \dots, T_k$</h3>
+          </div>
+          <div class="chart-box"><canvas id="chartPaths"></canvas></div>
+        </div>
+      </div>
+
+      <!-- CSS DISTRIBUTION COMPARISON BARS -->
+      <div class="card" style="margin-top:22px;">
+        <div class="card-header">
+          <h3>Empirical vs. Theoretical Moment Alignment (CSS Bar Summary)</h3>
+          <span class="badge green">Monte Carlo Convergence Check</span>
+        </div>
+        <div class="css-bar-container" id="css-bars-ex1"></div>
+      </div>
+
+      <!-- FORMAL PROOFS EX 1 -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Theory &amp; Formal Mathematical Proofs — Exercise 1</h3>
+          <span class="badge">Complete Step-by-Step Derivations</span>
+        </div>
+
+        <div class="proof-block">
+          <h4>1. Axiomatic Definition of the Homogeneous Poisson Process $\{N(t), t \ge 0\}$</h4>
+          <p>A counting process $\{N(t), t \ge 0\}$ with intensity $\lambda > 0$ is a homogeneous Poisson process if:</p>
+          <ol>
+            <li>$N(0) = 0$;</li>
+            <li><strong>Independent increments:</strong> For any $0 \le t_0 < t_1 < \dots < t_m$, the increments $N(t_1)-N(t_0), \dots, N(t_m)-N(t_{m-1})$ are mutually independent;</li>
+            <li><strong>Stationary Poisson increments:</strong> For all $s \ge 0$ and $t > 0$,
+              $$N(s+t) - N(s) \sim \text{Poisson}(\lambda t), \qquad \mathbb{P}(N(s+t) - N(s) = n) = \frac{(\lambda t)^n e^{-\lambda t}}{n!}, \quad n = 0, 1, 2, \dots$$
+            </li>
+          </ol>
+          <p>Let $T_0 = 0$ and define the arrival times $T_k = \inf\{t > 0 : N(t) \ge k\}$ for $k \ge 1$, and the interarrival times $W_k = T_k - T_{k-1}$ for $k \ge 1$.</p>
+        </div>
+
+        <div class="proof-block purple">
+          <h4>2. Theorem &amp; Proof: Interarrival Times are i.i.d. $\text{Exp}(\lambda)$</h4>
+          <p><strong>Theorem:</strong> The interarrival times $W_1, W_2, \dots$ are mutually independent and identically distributed Exponential random variables with rate $\lambda$:
+            $$F_W(t) = 1 - e^{-\lambda t}, \qquad f_W(t) = \lambda e^{-\lambda t}\mathbf{1}_{\{t \ge 0\}}, \qquad \mathbb{E}[W_k] = \frac{1}{\lambda}, \qquad \text{Var}(W_k) = \frac{1}{\lambda^2}.$$
+          </p>
+          <p><strong>Proof:</strong></p>
+          <ul>
+            <li><strong>Base Case ($k = 1$):</strong> The event $\{W_1 > t\}$ occurs if and only if no events arrive in $[0, t]$, i.e., $\{N(t) = 0\}$. Hence, for $t \ge 0$:
+              $$\mathbb{P}(W_1 > t) = \mathbb{P}(N(t) = 0) = \frac{(\lambda t)^0 e^{-\lambda t}}{0!} = e^{-\lambda t}.$$
+              Therefore $F_{W_1}(t) = 1 - \mathbb{P}(W_1 > t) = 1 - e^{-\lambda t}$, and differentiating with respect to $t > 0$ yields $f_{W_1}(t) = \lambda e^{-\lambda t}$.
+            </li>
+            <li><strong>Inductive Step &amp; Independence ($k \ge 2$):</strong> Condition on $W_1 = w_1, \dots, W_{k-1} = w_{k-1}$, which fixes $T_{k-1} = \sum_{j=1}^{k-1} w_j = s$. Given the filtration $\mathcal{F}_s^N = \sigma(N(u): 0 \le u \le s)$, the event $\{W_k > t\}$ is identical to $\{N(s+t) - N(s) = 0\}$. By <em>independent increments</em>, $N(s+t) - N(s)$ is independent of $\mathcal{F}_s^N$, and by <em>stationary increments</em>, $N(s+t) - N(s) \sim \text{Poisson}(\lambda t)$:
+              $$\mathbb{P}(W_k > t \mid W_1 = w_1, \dots, W_{k-1} = w_{k-1}) = \mathbb{P}(N(s+t) - N(s) = 0) = e^{-\lambda t}.$$
+              Since the right-hand side does not depend on $(w_1, \dots, w_{k-1})$, $W_k$ is independent of $(W_1, \dots, W_{k-1})$ and $W_k \sim \text{Exp}(\lambda)$. By induction, $\{W_k\}_{k \ge 1}$ are i.i.d. $\text{Exp}(\lambda)$. $\blacksquare$
+            </li>
+          </ul>
+        </div>
+
+        <div class="proof-block emerald">
+          <h4>3. Theorem &amp; Two Proofs: $k$-th Arrival Time $T_k \sim \text{Erlang}(k, \lambda) \equiv \text{Gamma}(k, \lambda)$</h4>
+          <p><strong>Theorem:</strong> For every integer $k \ge 1$, the $k$-th arrival time $T_k = \sum_{i=1}^k W_i$ follows an $\text{Erlang}(k, \lambda)$ distribution:
+            $$f_{T_k}(t) = \frac{\lambda^k t^{k-1} e^{-\lambda t}}{(k-1)!}\mathbf{1}_{\{t \ge 0\}}, \qquad F_{T_k}(t) = 1 - \sum_{j=0}^{k-1} \frac{(\lambda t)^j e^{-\lambda t}}{j!} \quad (t \ge 0), \qquad \mathbb{E}[T_k] = \frac{k}{\lambda}, \qquad \text{Var}(T_k) = \frac{k}{\lambda^2}.$$
+          </p>
+          <p><strong>Proof A (Counting-Process Duality):</strong> The $k$-th arrival occurs by time $t$ if and only if at least $k$ arrivals occur in $[0, t]$, i.e., $\{T_k \le t\} \iff \{N(t) \ge k\}$. Thus:
+            $$F_{T_k}(t) = \mathbb{P}(N(t) \ge k) = 1 - \mathbb{P}(N(t) \le k-1) = 1 - \sum_{j=0}^{k-1} \frac{(\lambda t)^j e^{-\lambda t}}{j!}.$$
+            Differentiating with respect to $t > 0$ produces a telescoping sum:
+            $$f_{T_k}(t) = \frac{d}{dt}F_{T_k}(t) = \lambda e^{-\lambda t} - \sum_{j=1}^{k-1}\left(\frac{\lambda^j t^{j-1} e^{-\lambda t}}{(j-1)!} - \frac{\lambda^{j+1} t^j e^{-\lambda t}}{j!}\right) = \frac{\lambda^k t^{k-1} e^{-\lambda t}}{(k-1)!}. \quad \blacksquare$$
+          </p>
+          <p><strong>Proof B (Moment Generating Function):</strong> Since $W_1, \dots, W_k \stackrel{\text{i.i.d.}}{\sim} \text{Exp}(\lambda)$, each $W_i$ has MGF $M_{W_i}(s) = \mathbb{E}[e^{s W_i}] = \frac{\lambda}{\lambda - s}$ for $s < \lambda$. By mutual independence:
+            $$M_{T_k}(s) = \prod_{i=1}^k M_{W_i}(s) = \left(\frac{\lambda}{\lambda - s}\right)^k \quad (s < \lambda),$$
+            which uniquely identifies $T_k \sim \text{Gamma}(k, \lambda) = \text{Erlang}(k, \lambda)$. $\blacksquare$
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== EXERCISE 2 VIEW ==================== -->
+    <section id="tab-ex2" class="tab-view">
+      <div class="page-header">
+        <div>
+          <h2>Exercise 2 — Parabolic OLS Regression &amp; $R^2$ vs. Pearson $r_{xy}^2$</h2>
+          <p>Second-degree polynomial least squares fit $\hat{y} = \hat{\beta}_0 + \hat{\beta}_1 x + \hat{\beta}_2 x^2$, ANOVA variance decomposition, and exact equivalence conditions.</p>
+        </div>
+        <div class="header-badges">
+          <span class="badge">$R^2_{\text{quad}} = r_{y,\hat{y}}^2 \ge r_{xy}^2$</span>
+          <span class="badge green">$R^2_{\text{quad}} = r_{xy}^2 \iff \hat{\beta}_2 = 0$</span>
+        </div>
+      </div>
+
+      <!-- KPI GRID EX 2 -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-title">Quadratic $R^2_{\text{quad}}$</div>
+          <div class="kpi-value" id="kpi-r2-quad">—</div>
+          <div class="kpi-meta" id="kpi-r2-adj">Adjusted $R^2_{\text{adj}}$: —</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Linear $R^2_{\text{lin}} \equiv r_{xy}^2$</div>
+          <div class="kpi-value" id="kpi-r2-lin">—</div>
+          <div class="kpi-meta" id="kpi-rxy">Pearson $r_{xy}$: —</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Excess Fit $R^2_{\text{quad}} - r_{xy}^2$</div>
+          <div class="kpi-value" id="kpi-r2-gap">—</div>
+          <div class="kpi-meta">$(\text{SSE}_{\text{lin}} - \text{SSE}_{\text{quad}})/\text{SST} \ge 0$</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Squared Corr $r_{y, \hat{y}_{\text{quad}}}^2$</div>
+          <div class="kpi-value" id="kpi-ryyhat">—</div>
+          <div class="kpi-meta">Always equals $R^2_{\text{quad}}$</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Estimated $\hat{\beta}_2$</div>
+          <div class="kpi-value" id="kpi-b2-hat">—</div>
+          <div class="kpi-meta" id="kpi-eq-status">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Fitted Parabola</div>
+          <div class="kpi-value" style="font-size:0.9rem;" id="kpi-poly">—</div>
+          <div class="kpi-meta" id="kpi-sse">—</div>
+        </div>
+      </div>
+
+      <!-- CHARTS GRID EX 2 -->
+      <div class="charts-grid">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <h3>Parabolic OLS Fit vs. Linear OLS Fit</h3>
+          </div>
+          <div class="chart-box"><canvas id="chartReg"></canvas></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <h3>Residuals Comparison ($e_i^{\text{quad}}$ vs. $e_i^{\text{lin}}$)</h3>
+          </div>
+          <div class="chart-box"><canvas id="chartResid"></canvas></div>
+        </div>
+      </div>
+
+      <!-- CSS VARIANCE DECOMPOSITION BAR -->
+      <div class="card" style="margin-top:22px;">
+        <div class="card-header">
+          <h3>ANOVA Variance Decomposition ($\text{SST} = \text{SSR} + \text{SSE}$)</h3>
+          <span class="badge">Explained vs. Unexplained Sum of Squares</span>
+        </div>
+        <div class="css-bar-container" id="css-bars-ex2"></div>
+      </div>
+
+      <!-- THEORY & PROOFS EX 2 -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Theoretical Discussion &amp; Proofs — Exercise 2</h3>
+          <span class="badge">Quadratic OLS &amp; Frisch–Waugh–Lovell Theorem</span>
+        </div>
+
+        <div class="proof-block">
+          <h4>1. Quadratic OLS Normal Equations &amp; Orthogonal ANOVA Decomposition</h4>
+          <p>Given $n$ observations $\{(x_i, y_i)\}_{i=1}^n$, parabolic regression fits $\hat{y}_i = \hat{\beta}_0 + \hat{\beta}_1 x_i + \hat{\beta}_2 x_i^2$. In matrix notation $\mathbf{y} = \mathbf{X}\boldsymbol{\beta} + \boldsymbol{\varepsilon}$ with Vandermonde design matrix $\mathbf{X} = [\mathbf{1}, \mathbf{x}, \mathbf{x}^2] \in \mathbb{R}^{n \times 3}$, minimizing $\text{SSE}(\boldsymbol{\beta}) = \|\mathbf{y} - \mathbf{X}\boldsymbol{\beta}\|_2^2$ gives the normal equations:</p>
+          <div class="math-callout">
+            $$\mathbf{X}^T\mathbf{X}\hat{\boldsymbol{\beta}} = \mathbf{X}^T\mathbf{y} \iff \begin{pmatrix} n & \sum x_i & \sum x_i^2 \\ \sum x_i & \sum x_i^2 & \sum x_i^3 \\ \sum x_i^2 & \sum x_i^3 & \sum x_i^4 \end{pmatrix} \begin{pmatrix} \hat{\beta}_0 \\ \hat{\beta}_1 \\ \hat{\beta}_2 \end{pmatrix} = \begin{pmatrix} \sum y_i \\ \sum x_i y_i \\ \sum x_i^2 y_i \end{pmatrix}.$$
+          </div>
+          <p>Because $\mathbf{1} \in \text{col}(\mathbf{X})$, the residual vector $\mathbf{e} = \mathbf{y} - \hat{\mathbf{y}}$ satisfies $\mathbf{1}^T\mathbf{e} = \sum_{i=1}^n e_i = 0$ (so $\bar{\hat{y}} = \bar{y}$) and orthogonality $\hat{\mathbf{y}}^T\mathbf{e} = \hat{\boldsymbol{\beta}}^T\mathbf{X}^T(\mathbf{y} - \mathbf{X}\hat{\boldsymbol{\beta}}) = 0$. Therefore, the total sum of squares splits orthogonally:</p>
+          <div class="math-callout">
+            $$\underbrace{\sum_{i=1}^n (y_i - \bar{y})^2}_{\text{SST}} = \underbrace{\sum_{i=1}^n (\hat{y}_i - \bar{y})^2}_{\text{SSR}} + \underbrace{\sum_{i=1}^n (y_i - \hat{y}_i)^2}_{\text{SSE}}, \qquad R^2_{\text{quad}} = 1 - \frac{\text{SSE}_{\text{quad}}}{\text{SST}} = \frac{\text{SSR}_{\text{quad}}}{\text{SST}} \in [0, 1].$$
+          </div>
+        </div>
+
+        <div class="proof-block purple">
+          <h4>2. Structural Differences Between $R^2$ in Parabolic vs. Simple Linear Regression</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Criterion</th>
+                <th>Simple Linear Regression ($\hat{y} = \hat{\beta}_0 + \hat{\beta}_1 x$)</th>
+                <th>Parabolic Regression ($\hat{y} = \hat{\beta}_0 + \hat{\beta}_1 x + \hat{\beta}_2 x^2$)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Projection Subspace</strong></td>
+                <td>Projects $\mathbf{y}$ onto $\mathcal{V}_1 = \text{span}(\mathbf{1}, \mathbf{x})$ ($2$ parameters).</td>
+                <td>Projects $\mathbf{y}$ onto $\mathcal{V}_2 = \text{span}(\mathbf{1}, \mathbf{x}, \mathbf{x}^2) \supseteq \mathcal{V}_1$ ($3$ parameters). Always $R^2_{\text{quad}} \ge R^2_{\text{lin}}$.</td>
+              </tr>
+              <tr>
+                <td><strong>Non-Monotonic Curves</strong></td>
+                <td>Fails on symmetric U-shapes (e.g., $y = x^2$ on $[-a,a]$ yields $\hat{\beta}_1 \approx 0 \implies R^2_{\text{lin}} \approx 0$).</td>
+                <td>Captures curvature accurately ($R^2_{\text{quad}} \approx 1$ on $y = x^2 + \varepsilon$).</td>
+              </tr>
+              <tr>
+                <td><strong>Degrees of Freedom &amp; Overfitting</strong></td>
+                <td>Residual $\text{df} = n - 2$.</td>
+                <td>Residual $\text{df} = n - 3$. Adding $x^2$ strictly inflates $R^2$ even when true $\beta_2 = 0$; use $R^2_{\text{adj}} = 1 - (1 - R^2_{\text{quad}})\frac{n-1}{n-3}$.</td>
+              </tr>
+              <tr>
+                <td><strong>Correlation Identity</strong></td>
+                <td>Identically equal to squared Pearson correlation: $R^2_{\text{lin}} \equiv r_{xy}^2$.</td>
+                <td><strong>Not equal to $r_{xy}^2$ in general:</strong> $R^2_{\text{quad}} = r_{y,\hat{y}}^2 \ge r_{xy}^2$.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="proof-block emerald">
+          <h4>3. Does $R^2_{\text{quad}}$ Coincide with $r_{xy}^2$, and Under What Conditions? (Proof)</h4>
+          <p>In simple linear regression with intercept, $R^2_{\text{lin}} = \frac{S_{xy}^2}{S_{xx}S_{yy}} \equiv r_{xy}^2$. Subtracting this from $R^2_{\text{quad}}$ gives the exact identity (for $\text{SST} > 0$):</p>
+          <div class="math-callout">
+            $$R^2_{\text{quad}} - r_{xy}^2 = R^2_{\text{quad}} - R^2_{\text{lin}} = \frac{\text{SSE}_{\text{lin}} - \text{SSE}_{\text{quad}}}{\text{SST}} \ge 0.$$
+          </div>
+          <p><strong>Theorem:</strong> In general, $R^2_{\text{quad}} \neq r_{xy}^2$ (specifically, $R^2_{\text{quad}} > r_{xy}^2$). Assuming $\text{SST} > 0$, equality $R^2_{\text{quad}} = r_{xy}^2$ holds <strong>if and only if</strong> $\text{SSE}_{\text{quad}} = \text{SSE}_{\text{lin}}$, which occurs <strong>if and only if</strong> one of the following equivalent conditions holds:</p>
+          <ol>
+            <li><strong>Vanishing Estimated Quadratic Coefficient ($\hat{\beta}_2 = 0$):</strong> By the <em>Frisch–Waugh–Lovell (FWL) theorem</em>, let $\tilde{y}_i = y_i - \hat{y}_i^{\text{lin}}$ and $\tilde{z}_i = x_i^2 - \widehat{(x^2)}_i^{\text{lin}}$ be the residuals obtained by linearly regressing $y$ and $x^2$ on $(1, x)$. Whenever $\sum_{i=1}^n \tilde{z}_i^2 > 0$ (i.e., $x$ has at least $3$ distinct values),
+              $$\hat{\beta}_2 = \frac{\sum_{i=1}^n \tilde{z}_i \tilde{y}_i}{\sum_{i=1}^n \tilde{z}_i^2}.$$
+              Hence:
+              $$R^2_{\text{quad}} = r_{xy}^2 \iff \hat{\beta}_2 = 0 \iff \sum_{i=1}^n \tilde{z}_i \tilde{y}_i = 0,$$
+              meaning the nonlinear component of $x^2$ orthogonal to $(1, x)$ is orthogonal to the linear residuals $\tilde{y}_i$. As a special case, if all data points lie on an exact straight line $y_i = a + b x_i$, then $\tilde{y}_i \equiv 0 \implies \hat{\beta}_2 = 0 \implies R^2_{\text{quad}} = r_{xy}^2 = 1$.
+            </li>
+            <li><strong>Degenerate Support ($|\{x_1, \dots, x_n\}| \le 2$):</strong> If $x_i$ takes at most two distinct values, every quadratic function of $x_i$ coincides with an affine function on the sample ($\mathbf{x}^2 \in \text{span}(\mathbf{1}, \mathbf{x})$), so $\mathcal{V}_2 = \mathcal{V}_1$ and $R^2_{\text{quad}} = R^2_{\text{lin}} = r_{xy}^2$ identically.</li>
+          </ol>
+          <p><em>Remark:</em> While $R^2_{\text{quad}} \neq r_{xy}^2$ whenever $\hat{\beta}_2 \neq 0$, it <strong>always</strong> holds that $R^2_{\text{quad}} = r_{y, \hat{y}_{\text{quad}}}^2$, the squared Pearson correlation between the observed response $y_i$ and the quadratic fitted values $\hat{y}_i$.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== SIDEBAR NAVIGATION ====================
+    function switchTab(tabId, ctrlId, btn) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.control-panel').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+
+      document.getElementById(tabId).classList.add('active');
+      document.getElementById(ctrlId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // ==================== EXERCISE 1 SIMULATION ====================
+    let chartW_pdf = null, chartW_cdf = null, chartT_pdf = null, chartPaths = null;
+
+    function factorial(n) {
+      let r = 1;
+      for (let i = 2; i <= n; i++) r *= i;
+      return r;
+    }
+
+    function erlangPDF(t, k, lam) {
+      if (t < 0) return 0;
+      return (Math.pow(lam, k) * Math.pow(t, k - 1) * Math.exp(-lam * t)) / factorial(k - 1);
+    }
+
+    function erlangCDF(t, k, lam) {
+      if (t < 0) return 0;
+      let sum = 0;
+      for (let j = 0; j < k; j++) {
+        sum += (Math.pow(lam * t, j) * Math.exp(-lam * t)) / factorial(j);
+      }
+      return 1 - sum;
+    }
+
+    function chartOpts(xLabel, yLabel) {
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 12 } } },
+        scales: {
+          x: {
+            title: { display: true, text: xLabel, color: '#94a3b8' },
+            ticks: { color: '#94a3b8', maxTicksLimit: 10 },
+            grid: { color: 'rgba(51,65,85,0.4)' }
+          },
+          y: {
+            title: { display: true, text: yLabel, color: '#94a3b8' },
+            ticks: { color: '#94a3b8' },
+            grid: { color: 'rgba(51,65,85,0.4)' }
+          }
+        }
+      };
+    }
+
+    function runEx1() {
+      const lam = parseFloat(document.getElementById('inp-lam').value);
+      const M = parseInt(document.getElementById('inp-M').value, 10);
+      const k = parseInt(document.getElementById('inp-k').value, 10);
+      const numBins = parseInt(document.getElementById('inp-bins').value, 10);
+
+      document.getElementById('lbl-lam').textContent = lam.toFixed(1);
+      document.getElementById('lbl-M').textContent = M;
+      document.getElementById('lbl-k').textContent = k;
+      document.getElementById('lbl-bins').textContent = numBins;
+
+      const interarrivals = [];
+      const kthArrivals = [];
+      const sampleTraj = [];
+
+      for (let m = 0; m < M; m++) {
+        let tSum = 0;
+        const traj = [0];
+        for (let j = 1; j <= k; j++) {
+          const u = 1 - Math.random();
+          const w = -Math.log(u) / lam;
+          tSum += w;
+          interarrivals.push(w);
+          if (m < 6) traj.push(tSum);
+        }
+        kthArrivals.push(tSum);
+        if (m < 6) sampleTraj.push(traj);
+      }
+
+      const nW = interarrivals.length;
+      const meanW = interarrivals.reduce((a, b) => a + b, 0) / nW;
+      const varW = interarrivals.reduce((a, b) => a + (b - meanW) ** 2, 0) / (nW - 1);
+
+      const meanT = kthArrivals.reduce((a, b) => a + b, 0) / M;
+      const varT = kthArrivals.reduce((a, b) => a + (b - meanT) ** 2, 0) / (M - 1);
+
+      const sortedW = [...interarrivals].sort((a, b) => a - b);
+      let ksW = 0;
+      for (let i = 0; i < nW; i++) {
+        const fTh = 1 - Math.exp(-lam * sortedW[i]);
+        ksW = Math.max(ksW, Math.abs((i + 1) / nW - fTh), Math.abs(i / nW - fTh));
+      }
+
+      const sortedT = [...kthArrivals].sort((a, b) => a - b);
+      let ksT = 0;
+      for (let i = 0; i < M; i++) {
+        const fTh = erlangCDF(sortedT[i], k, lam);
+        ksT = Math.max(ksT, Math.abs((i + 1) / M - fTh), Math.abs(i / M - fTh));
+      }
+
+      const thMeanW = 1 / lam;
+      const thVarW = 1 / (lam * lam);
+      const thMeanT = k / lam;
+      const thVarT = k / (lam * lam);
+
+      document.getElementById('kpi-w-mean').textContent = meanW.toFixed(4);
+      document.getElementById('kpi-w-mean-th').textContent = `Theory 1/λ: ${thMeanW.toFixed(4)}`;
+      document.getElementById('kpi-w-var').textContent = varW.toFixed(4);
+      document.getElementById('kpi-w-var-th').textContent = `Theory 1/λ²: ${thVarW.toFixed(4)}`;
+      document.getElementById('kpi-w-ks').textContent = ksW.toFixed(4);
+
+      document.getElementById('kpi-t-mean').textContent = meanT.toFixed(4);
+      document.getElementById('kpi-t-mean-th').textContent = `Theory k/λ: ${thMeanT.toFixed(4)}`;
+      document.getElementById('kpi-t-var').textContent = varT.toFixed(4);
+      document.getElementById('kpi-t-var-th').textContent = `Theory k/λ²: ${thVarT.toFixed(4)}`;
+      document.getElementById('kpi-t-ks').textContent = ksT.toFixed(4);
+
+      // CSS Bars comparison
+      const maxMoment = Math.max(meanW, thMeanW, varW, thVarW, meanT, thMeanT, varT, thVarT, 1e-6);
+      const barItems = [
+        { label: 'Mean W̄ vs 1/λ', val: meanW, color: '#38bdf8' },
+        { label: 'Var S_W² vs 1/λ²', val: varW, color: '#818cf8' },
+        { label: `Mean T̄_${k} vs k/λ`, val: meanT, color: '#34d399' },
+        { label: `Var S_T² vs k/λ²`, val: varT, color: '#fbbf24' }
+      ];
+      document.getElementById('css-bars-ex1').innerHTML = barItems.map(item => `
+        <div class="css-bar-row">
+          <div class="css-bar-label">${item.label}</div>
+          <div class="css-bar-track">
+            <div class="css-bar-fill" style="width:${Math.min(100, (item.val / maxMoment) * 100)}%; background:${item.color};"></div>
+          </div>
+          <div class="css-bar-val">${item.val.toFixed(4)}</div>
+        </div>
+      `).join('');
+
+      // Histograms
+      const maxW = Math.min(sortedW[Math.floor(nW * 0.992)], 6 / lam);
+      const bwW = maxW / numBins;
+      const histW = new Array(numBins).fill(0);
+      for (const w of sortedW) {
+        const idx = Math.floor(w / bwW);
+        if (idx >= 0 && idx < numBins) histW[idx]++;
+      }
+      const labelsW = [], empDenW = [], thDenW = [], empCdfW = [], thCdfW = [];
+      let cumW = 0;
+      for (let b = 0; b < numBins; b++) {
+        const mid = (b + 0.5) * bwW;
+        const right = (b + 1) * bwW;
+        labelsW.push(mid.toFixed(2));
+        empDenW.push(histW[b] / (nW * bwW));
+        thDenW.push(lam * Math.exp(-lam * mid));
+        cumW += histW[b];
+        empCdfW.push(cumW / nW);
+        thCdfW.push(1 - Math.exp(-lam * right));
+      }
+
+      const maxT = sortedT[Math.floor(M * 0.992)];
+      const bwT = maxT / numBins;
+      const histT = new Array(numBins).fill(0);
+      for (const t of sortedT) {
+        const idx = Math.floor(t / bwT);
+        if (idx >= 0 && idx < numBins) histT[idx]++;
+      }
+      const labelsT = [], empDenT = [], thDenT = [];
+      for (let b = 0; b < numBins; b++) {
+        const mid = (b + 0.5) * bwT;
+        labelsT.push(mid.toFixed(2));
+        empDenT.push(histT[b] / (M * bwT));
+        thDenT.push(erlangPDF(mid, k, lam));
+      }
+
+      if (chartW_pdf) chartW_pdf.destroy();
+      chartW_pdf = new Chart(document.getElementById('chartW_pdf'), {
+        type: 'bar',
+        data: {
+          labels: labelsW,
+          datasets: [
+            {
+              label: 'Empirical Density',
+              data: empDenW,
+              backgroundColor: 'rgba(56, 189, 248, 0.45)',
+              borderColor: 'rgba(56, 189, 248, 0.9)',
+              borderWidth: 1,
+              barPercentage: 1.0,
+              categoryPercentage: 1.0
+            },
+            {
+              type: 'line',
+              label: 'Theoretical Exp(λ) PDF',
+              data: thDenW,
+              borderColor: '#fb7185',
+              borderWidth: 2.5,
+              pointRadius: 0,
+              tension: 0.25
+            }
+          ]
+        },
+        options: chartOpts('Interarrival Time w', 'Density')
+      });
+
+      if (chartW_cdf) chartW_cdf.destroy();
+      chartW_cdf = new Chart(document.getElementById('chartW_cdf'), {
+        type: 'line',
+        data: {
+          labels: labelsW,
+          datasets: [
+            {
+              label: 'Empirical CDF',
+              data: empCdfW,
+              borderColor: '#34d399',
+              borderWidth: 2.5,
+              pointRadius: 2,
+              stepped: true
+            },
+            {
+              label: 'Theoretical 1 - exp(-λt)',
+              data: thCdfW,
+              borderColor: '#fbbf24',
+              borderDash: [5, 5],
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: 0.25
+            }
+          ]
+        },
+        options: chartOpts('Time t', 'Cumulative Probability')
+      });
+
+      if (chartT_pdf) chartT_pdf.destroy();
+      chartT_pdf = new Chart(document.getElementById('chartT_pdf'), {
+        type: 'bar',
+        data: {
+          labels: labelsT,
+          datasets: [
+            {
+              label: `Empirical Density T_${k}`,
+              data: empDenT,
+              backgroundColor: 'rgba(129, 140, 248, 0.45)',
+              borderColor: 'rgba(129, 140, 248, 0.9)',
+              borderWidth: 1,
+              barPercentage: 1.0,
+              categoryPercentage: 1.0
+            },
+            {
+              type: 'line',
+              label: `Theoretical Erlang(${k}, λ) PDF`,
+              data: thDenT,
+              borderColor: '#34d399',
+              borderWidth: 2.5,
+              pointRadius: 0,
+              tension: 0.25
+            }
+          ]
+        },
+        options: chartOpts(`Arrival Time T_${k}`, 'Density')
+      });
+
+      const palette = ['#38bdf8', '#818cf8', '#34d399', '#fbbf24', '#fb7185', '#a78bfa'];
+      const pathDatasets = sampleTraj.map((traj, idx) => ({
+        label: `Trajectory #${idx + 1}`,
+        data: traj.map((tVal, stepIdx) => ({ x: tVal, y: stepIdx })),
+        borderColor: palette[idx % palette.length],
+        borderWidth: 2,
+        pointRadius: 3,
+        stepped: 'before',
+        fill: false
+      }));
+
+      if (chartPaths) chartPaths.destroy();
+      chartPaths = new Chart(document.getElementById('chartPaths'), {
+        type: 'line',
+        data: { datasets: pathDatasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 12 } } },
+          scales: {
+            x: {
+              type: 'linear',
+              title: { display: true, text: 'Time t', color: '#94a3b8' },
+              ticks: { color: '#94a3b8' },
+              grid: { color: 'rgba(51,65,85,0.4)' }
+            },
+            y: {
+              title: { display: true, text: 'Counting Process N(t)', color: '#94a3b8' },
+              ticks: { color: '#94a3b8', stepSize: 1 },
+              grid: { color: 'rgba(51,65,85,0.4)' }
+            }
+          }
+        }
+      });
+    }
+
+    // ==================== EXERCISE 2 SIMULATION ====================
+    let chartReg = null, chartResid = null;
+
+    function randn() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    function solve3x3(A, b) {
+      const M = A.map((row, i) => [...row, b[i]]);
+      for (let col = 0; col < 3; col++) {
+        let maxRow = col;
+        for (let row = col + 1; row < 3; row++) {
+          if (Math.abs(M[row][col]) > Math.abs(M[maxRow][col])) maxRow = row;
+        }
+        [M[col], M[maxRow]] = [M[maxRow], M[col]];
+        const pivot = M[col][col];
+        if (Math.abs(pivot) < 1e-12) return [0, 0, 0];
+        for (let j = col; j <= 3; j++) M[col][j] /= pivot;
+        for (let row = 0; row < 3; row++) {
+          if (row !== col) {
+            const factor = M[row][col];
+            for (let j = col; j <= 3; j++) M[row][j] -= factor * M[col][j];
+          }
+        }
+      }
+      return [M[0][3], M[1][3], M[2][3]];
+    }
+
+    function applyPreset(mode) {
+      if (mode === 'symmetric') {
+        document.getElementById('inp-b0').value = -3.0;
+        document.getElementById('inp-b1').value = 0.0;
+        document.getElementById('inp-b2').value = 1.2;
+        document.getElementById('inp-sigma').value = 2.0;
+      } else if (mode === 'tilted') {
+        document.getElementById('inp-b0').value = 1.5;
+        document.getElementById('inp-b1').value = 2.5;
+        document.getElementById('inp-b2').value = 0.8;
+        document.getElementById('inp-sigma').value = 2.5;
+      } else if (mode === 'linear_noisy') {
+        document.getElementById('inp-b0').value = 2.0;
+        document.getElementById('inp-b1').value = 2.0;
+        document.getElementById('inp-b2').value = 0.0;
+        document.getElementById('inp-sigma').value = 3.0;
+      } else if (mode === 'exact_line') {
+        document.getElementById('inp-b0').value = 1.0;
+        document.getElementById('inp-b1').value = 2.5;
+        document.getElementById('inp-b2').value = 0.0;
+        document.getElementById('inp-sigma').value = 0.0;
+      }
+      runEx2();
+    }
+
+    function runEx2() {
+      const b0 = parseFloat(document.getElementById('inp-b0').value);
+      const b1 = parseFloat(document.getElementById('inp-b1').value);
+      const b2 = parseFloat(document.getElementById('inp-b2').value);
+      const sigma = parseFloat(document.getElementById('inp-sigma').value);
+      const n = parseInt(document.getElementById('inp-n').value, 10);
+
+      document.getElementById('lbl-b0').textContent = b0.toFixed(1);
+      document.getElementById('lbl-b1').textContent = b1.toFixed(2);
+      document.getElementById('lbl-b2').textContent = b2.toFixed(1);
+      document.getElementById('lbl-sigma').textContent = sigma.toFixed(1);
+      document.getElementById('lbl-n').textContent = n;
+
+      const xs = [], ys = [];
+      for (let i = 0; i < n; i++) {
+        const x = -4 + (8 * i) / (n - 1);
+        const y = b0 + b1 * x + b2 * x * x + sigma * randn();
+        xs.push(x);
+        ys.push(y);
+      }
+
+      let s1 = n, sx = 0, sx2 = 0, sx3 = 0, sx4 = 0, sy = 0, sxy = 0, sx2y = 0;
+      for (let i = 0; i < n; i++) {
+        const x = xs[i], y = ys[i], x2 = x * x;
+        sx += x; sx2 += x2; sx3 += x2 * x; sx4 += x2 * x2;
+        sy += y; sxy += x * y; sx2y += x2 * y;
+      }
+
+      const meanX = sx / n;
+      const meanY = sy / n;
+
+      let Sxx = 0, Syy = 0, Sxy = 0;
+      for (let i = 0; i < n; i++) {
+        Sxx += (xs[i] - meanX) ** 2;
+        Syy += (ys[i] - meanY) ** 2;
+        Sxy += (xs[i] - meanX) * (ys[i] - meanY);
+      }
+      const beta1Lin = Sxy / Sxx;
+      const beta0Lin = meanY - beta1Lin * meanX;
+
+      const [beta0Quad, beta1Quad, beta2Quad] = solve3x3(
+        [
+          [s1, sx, sx2],
+          [sx, sx2, sx3],
+          [sx2, sx3, sx4]
+        ],
+        [sy, sxy, sx2y]
+      );
+
+      const yHatLin = xs.map(x => beta0Lin + beta1Lin * x);
+      const yHatQuad = xs.map(x => beta0Quad + beta1Quad * x + beta2Quad * x * x);
+
+      const residLin = ys.map((y, i) => y - yHatLin[i]);
+      const residQuad = ys.map((y, i) => y - yHatQuad[i]);
+
+      const SST = Syy;
+      const SSE_lin = residLin.reduce((a, e) => a + e * e, 0);
+      const SSE_quad = residQuad.reduce((a, e) => a + e * e, 0);
+      const SSR_quad = Math.max(0, SST - SSE_quad);
+      const SSR_lin = Math.max(0, SST - SSE_lin);
+
+      const R2_lin = SST > 0 ? 1 - SSE_lin / SST : 1;
+      const R2_quad = SST > 0 ? 1 - SSE_quad / SST : 1;
+      const R2_adj = 1 - ((1 - R2_quad) * (n - 1)) / (n - 3);
+
+      const r_xy = (Sxx > 0 && Syy > 0) ? Sxy / Math.sqrt(Sxx * Syy) : 0;
+      const r2_xy = r_xy * r_xy;
+
+      const meanYHatQ = yHatQuad.reduce((a, b) => a + b, 0) / n;
+      let numYYhat = 0, denYHat = 0;
+      for (let i = 0; i < n; i++) {
+        numYYhat += (ys[i] - meanY) * (yHatQuad[i] - meanYHatQ);
+        denYHat += (yHatQuad[i] - meanYHatQ) ** 2;
+      }
+      const r2_yyhat = (Syy > 0 && denYHat > 0) ? (numYYhat * numYYhat) / (Syy * denYHat) : 1;
+
+      document.getElementById('kpi-r2-quad').textContent = R2_quad.toFixed(5);
+      document.getElementById('kpi-r2-adj').textContent = `Adjusted R²_adj: ${R2_adj.toFixed(5)}`;
+      document.getElementById('kpi-r2-lin').textContent = R2_lin.toFixed(5);
+      document.getElementById('kpi-rxy').textContent = `r_xy = ${r_xy.toFixed(4)} (r² = ${r2_xy.toFixed(5)})`;
+      document.getElementById('kpi-r2-gap').textContent = (R2_quad - r2_xy).toFixed(5);
+      document.getElementById('kpi-ryyhat').textContent = r2_yyhat.toFixed(5);
+      document.getElementById('kpi-b2-hat').textContent = beta2Quad.toFixed(4);
+      document.getElementById('kpi-eq-status').textContent =
+        Math.abs(beta2Quad) < 1e-6 ? 'β̂₂ = 0 ⇒ R²_quad = r²_xy!' : 'β̂₂ ≠ 0 ⇒ R²_quad > r²_xy';
+      document.getElementById('kpi-poly').textContent =
+        `ŷ = ${beta0Quad.toFixed(2)} + (${beta1Quad.toFixed(2)})x + (${beta2Quad.toFixed(2)})x²`;
+      document.getElementById('kpi-sse').textContent =
+        `SSE_quad=${SSE_quad.toFixed(1)} vs SSE_lin=${SSE_lin.toFixed(1)}`;
+
+      // CSS ANOVA Decomposition Bars
+      const pctSSRQuad = SST > 0 ? (SSR_quad / SST) * 100 : 100;
+      const pctSSEQuad = SST > 0 ? (SSE_quad / SST) * 100 : 0;
+      const pctSSRLin = SST > 0 ? (SSR_lin / SST) * 100 : 100;
+      const pctSSELin = SST > 0 ? (SSE_lin / SST) * 100 : 0;
+
+      document.getElementById('css-bars-ex2').innerHTML = `
+        <div class="css-bar-row">
+          <div class="css-bar-label">Quadratic Model</div>
+          <div class="css-bar-track">
+            <div class="css-bar-fill" style="width:${pctSSRQuad}%; background:#38bdf8;" title="SSR_quad"></div>
+            <div class="css-bar-fill" style="width:${pctSSEQuad}%; background:#334155;" title="SSE_quad"></div>
+          </div>
+          <div class="css-bar-val">${pctSSRQuad.toFixed(1)}% R²</div>
+        </div>
+        <div class="css-bar-row">
+          <div class="css-bar-label">Linear Model</div>
+          <div class="css-bar-track">
+            <div class="css-bar-fill" style="width:${pctSSRLin}%; background:#fb7185;" title="SSR_lin"></div>
+            <div class="css-bar-fill" style="width:${pctSSELin}%; background:#334155;" title="SSE_lin"></div>
+          </div>
+          <div class="css-bar-val">${pctSSRLin.toFixed(1)}% r²</div>
+        </div>
+      `;
+
+      const curveXs = [];
+      for (let g = 0; g <= 100; g++) curveXs.push(-4 + (8 * g) / 100);
+
+      if (chartReg) chartReg.destroy();
+      chartReg = new Chart(document.getElementById('chartReg'), {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: 'Data (x_i, y_i)',
+              data: xs.map((x, i) => ({ x, y: ys[i] })),
+              backgroundColor: 'rgba(148, 163, 184, 0.75)',
+              pointRadius: 3.5
+            },
+            {
+              type: 'line',
+              label: 'Parabolic OLS Fit',
+              data: curveXs.map(x => ({ x, y: beta0Quad + beta1Quad * x + beta2Quad * x * x })),
+              borderColor: '#38bdf8',
+              borderWidth: 2.8,
+              pointRadius: 0,
+              tension: 0.2
+            },
+            {
+              type: 'line',
+              label: 'Linear OLS Fit',
+              data: curveXs.map(x => ({ x, y: beta0Lin + beta1Lin * x })),
+              borderColor: '#fb7185',
+              borderDash: [6, 5],
+              borderWidth: 2.2,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 12 } } },
+          scales: {
+            x: {
+              type: 'linear',
+              title: { display: true, text: 'Predictor x', color: '#94a3b8' },
+              ticks: { color: '#94a3b8' },
+              grid: { color: 'rgba(51,65,85,0.4)' }
+            },
+            y: {
+              title: { display: true, text: 'Response y', color: '#94a3b8' },
+              ticks: { color: '#94a3b8' },
+              grid: { color: 'rgba(51,65,85,0.4)' }
+            }
+          }
+        }
+      });
+
+      if (chartResid) chartResid.destroy();
+      chartResid = new Chart(document.getElementById('chartResid'), {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: 'Quadratic Residuals e_i^(quad)',
+              data: xs.map((x, i) => ({ x, y: residQuad[i] })),
+              backgroundColor: '#34d399',
+              pointRadius: 3.5
+            },
+            {
+              label: 'Linear Residuals e_i^(lin)',
+              data: xs.map((x, i) => ({ x, y: residLin[i] })),
+              backgroundColor: 'rgba(251, 113, 133, 0.65)',
+              pointRadius: 3.5
+            },
+            {
+              type: 'line',
+              label: 'Zero Baseline',
+              data: [{ x: -4, y: 0 }, { x: 4, y: 0 }],
+              borderColor: '#94a3b8',
+              borderDash: [4, 4],
+              borderWidth: 1.5,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 12 } } },
+          scales: {
+            x: {
+              type: 'linear',
+              title: { display: true, text: 'Predictor x', color: '#94a3b8' },
+              ticks: { color: '#94a3b8' },
+              grid: { color: 'rgba(51,65,85,0.4)' }
+            },
+            y: {
+              title: { display: true, text: 'Residual e_i', color: '#94a3b8' },
+              ticks: { color: '#94a3b8' },
+              grid: { color: 'rgba(51,65,85,0.4)' }
+            }
+          }
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      runEx1();
+      runEx2();
+    });
+  </script>
+</body>
+</html>
